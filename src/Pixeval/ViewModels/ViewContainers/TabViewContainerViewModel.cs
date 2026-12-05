@@ -5,11 +5,14 @@ using System;
 using System.Threading;
 using System.Threading.Tasks;
 using AnimatedControls.Avalonia;
+using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Mako;
 using Mako.Model;
+using Microsoft.Extensions.DependencyInjection;
 using Misaki;
+using Pixeval.Utilities;
 using Pixeval.Utilities.IO.Caching;
 
 namespace Pixeval.ViewModels;
@@ -21,17 +24,36 @@ public partial class TabViewContainerViewModel : ViewModelBase, IDisposable
 
     public TabViewContainerViewModel()
     {
-        OnUserRefreshed(App.AppViewModel.MakoClient.Me);
+        DispatchUserRefreshed(App.AppViewModel.MakoClient.Me);
         App.AppViewModel.MakoClient.TokenRefreshed += OnTokenRefreshed;
     }
 
-    private void OnTokenRefreshed(MakoClient sender, TokenResponse? e)
+    private void OnTokenRefreshed(MakoClient sender, TokenResponse? e) =>
+        DispatchUserRefreshed(e?.User);
+
+    private void DispatchUserRefreshed(TokenUser? user)
     {
-        OnUserRefreshed(e?.User);
+        if (_isDisposed)
+            return;
+
+        if (Dispatcher.UIThread.CheckAccess())
+            _ = OnUserRefreshedAsync(user);
+        else
+            Dispatcher.UIThread.Post(() => _ = OnUserRefreshedAsync(user));
     }
 
-    private async void OnUserRefreshed(TokenUser? user)
+    private static async Task EnsureUiThreadAsync()
     {
+        if (!Dispatcher.UIThread.CheckAccess())
+            await Dispatcher.UIThread.InvokeAsync(static () => { });
+    }
+
+    private async Task OnUserRefreshedAsync(TokenUser? user)
+    {
+        if (_isDisposed)
+            return;
+
+        await EnsureUiThreadAsync();
         if (_isDisposed)
             return;
 
@@ -40,21 +62,28 @@ public partial class TabViewContainerViewModel : ViewModelBase, IDisposable
         var cancellationTokenSource = new CancellationTokenSource();
         _avatarLoadCancellationTokenSource = cancellationTokenSource;
         User = user;
-        IAnimatedBitmap? avatar;
+        IAnimatedBitmap? avatar = null;
+        var avatarUrl = user?.ProfileImageUrls?.Px50X50;
         try
         {
-            avatar = user is null
-                ? null
-                : await CacheHelper.GetAnimatedBitmapAsync(
+            if (!string.IsNullOrWhiteSpace(avatarUrl))
+                avatar = await CacheHelper.GetAnimatedBitmapAsync(
                     IPlatformInfo.Pixiv,
-                    user.ProfileImageUrls.Px50X50,
+                    avatarUrl,
                     token: cancellationTokenSource.Token);
         }
         catch (OperationCanceledException) when (cancellationTokenSource.IsCancellationRequested)
         {
             return;
         }
+        catch (Exception e)
+        {
+            App.AppViewModel?.AppServiceProvider?.GetService<FileLogger>()
+                ?.LogWarning(nameof(OnUserRefreshedAsync), e);
+            return;
+        }
 
+        await EnsureUiThreadAsync();
         if (_isDisposed || cancellationTokenSource.IsCancellationRequested)
         {
             avatar?.Dispose();
@@ -128,15 +157,19 @@ public partial class TabViewContainerViewModel : ViewModelBase, IDisposable
     {
         if (!RestrictedModeIdle)
             return;
+        await EnsureUiThreadAsync();
         RestrictedModeIdle = false;
         try
         {
-            RestrictedCache = skipPost
+            var value = skipPost
                 ? await App.AppViewModel.MakoClient.GetRestrictedModeSettingsAsync()
                 : await App.AppViewModel.MakoClient.PostRestrictedModeSettingsAsync(!RestrictedCache);
+            await EnsureUiThreadAsync();
+            RestrictedCache = value;
         }
         finally
         {
+            await EnsureUiThreadAsync();
             RestrictedModeIdle = true;
         }
     }
@@ -145,15 +178,19 @@ public partial class TabViewContainerViewModel : ViewModelBase, IDisposable
     {
         if (!AiShowIdle)
             return;
+        await EnsureUiThreadAsync();
         AiShowIdle = false;
         try
         {
-            AiShowCache = skipPost
+            var value = skipPost
                 ? await App.AppViewModel.MakoClient.GetAiShowSettingsAsync()
                 : await App.AppViewModel.MakoClient.PostAiShowSettingsAsync(!AiShowCache);
+            await EnsureUiThreadAsync();
+            AiShowCache = value;
         }
         finally
         {
+            await EnsureUiThreadAsync();
             AiShowIdle = true;
         }
     }
@@ -163,15 +200,29 @@ public partial class TabViewContainerViewModel : ViewModelBase, IDisposable
         if (!IsCurrentGeneration(generation))
             return;
 
+        await EnsureUiThreadAsync();
+        if (!IsCurrentGeneration(generation))
+            return;
+
         AiShowIdle = false;
         try
         {
             var aiShow = await App.AppViewModel.MakoClient.GetAiShowSettingsAsync();
+            await EnsureUiThreadAsync();
             if (IsCurrentGeneration(generation))
                 AiShowCache = aiShow;
         }
+        catch (OperationCanceledException) when (generation.IsCancellationRequested)
+        {
+        }
+        catch (Exception e)
+        {
+            App.AppViewModel?.AppServiceProvider?.GetService<FileLogger>()
+                ?.LogWarning(nameof(RefreshAiShowAsync), e);
+        }
         finally
         {
+            await EnsureUiThreadAsync();
             if (IsCurrentGeneration(generation))
                 AiShowIdle = true;
         }

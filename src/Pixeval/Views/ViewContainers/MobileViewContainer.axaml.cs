@@ -16,6 +16,7 @@ using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.LogicalTree;
 using Avalonia.Media;
+using Avalonia.Threading;
 using Avalonia.VisualTree;
 using Pixeval.AppManagement;
 using Pixeval.I18N;
@@ -179,9 +180,7 @@ public partial class MobileViewContainer : ViewContainerBase
         AddHandler(PointerReleasedEvent, OnSwipePointerReleased, RoutingStrategies.Tunnel, handledEventsToo: true);
         AddHandler(PointerCaptureLostEvent, OnSwipePointerCaptureLost, RoutingStrategies.Tunnel, handledEventsToo: true);
 
-        _ = Task.Delay(5000).ContinueWith(
-            _ => LoggingInDescriptionTextBlock.IsVisible = true,
-            TaskScheduler.FromCurrentSynchronizationContext());
+        DispatcherTimer.RunOnce(() => LoggingInDescriptionTextBlock.IsVisible = true, TimeSpan.FromSeconds(5));
     }
 
     protected override void OnLoaded(RoutedEventArgs e)
@@ -784,12 +783,18 @@ public partial class MobileViewContainer : ViewContainerBase
         var easing = new SplineEasing(0.22, 1, 0.36, 1);
         for (var i = 1; i <= steps; i++)
         {
-            var t = easing.Ease((double) i / steps);
-            setter(from + ((to - from) * t));
+            var value = from + ((to - from) * easing.Ease((double) i / steps));
+            if (Dispatcher.UIThread.CheckAccess())
+                setter(value);
+            else
+                await Dispatcher.UIThread.InvokeAsync(() => setter(value));
             await Task.Delay(stepMs);
         }
 
-        setter(to);
+        if (Dispatcher.UIThread.CheckAccess())
+            setter(to);
+        else
+            await Dispatcher.UIThread.InvokeAsync(() => setter(to));
     }
 
     #endregion

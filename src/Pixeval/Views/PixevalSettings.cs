@@ -1,6 +1,7 @@
 // Copyright (c) Pixeval.
 // Licensed under the GPL-3.0 License.
 
+using Avalonia.Threading;
 using Mako.Global.Enum;
 using Mako.Model;
 using Pixeval.AppManagement;
@@ -36,7 +37,13 @@ public class PixevalSettings : ViewModelBase
 
     public bool IsLoggedIn => App.AppViewModel.MakoClient.Me is not null;
 
-    public void OnIsLoggedInChanged() => OnPropertyChanged(nameof(IsLoggedIn));
+    public void OnIsLoggedInChanged()
+    {
+        if (Dispatcher.UIThread.CheckAccess())
+            OnPropertyChanged(nameof(IsLoggedIn));
+        else
+            Dispatcher.UIThread.Post(() => OnPropertyChanged(nameof(IsLoggedIn)));
+    }
 
     public bool OpenWorkInfo
     {
