@@ -22,6 +22,8 @@ namespace Pixeval.iOS;
 public partial class AppDelegate : AvaloniaAppDelegate<App>
 #pragma warning restore CA1711 // Identifiers should not have incorrect suffix
 {
+    private NSObject? _didEnterBackgroundObserver;
+
     protected override AppBuilder CustomizeAppBuilder(AppBuilder builder)
     {
         PlatformExtensionRegistrar.RegisterBuiltInHosts = static (service, logger) =>
@@ -45,14 +47,11 @@ public partial class AppDelegate : AvaloniaAppDelegate<App>
                 generator.SelectionChanged();
             });
 
+        _didEnterBackgroundObserver ??= UIApplication.Notifications.ObserveDidEnterBackground(
+            static (_, _) => AppInfo.SaveContext());
+
         return base.CustomizeAppBuilder(builder)
             .WithPixevalFonts();
-    }
-
-    public override void DidEnterBackground(UIApplication application)
-    {
-        base.DidEnterBackground(application);
-        AppInfo.SaveContext();
     }
 
     private static Task<bool> SharePathsOnIosAsync(IReadOnlyList<string> paths)
