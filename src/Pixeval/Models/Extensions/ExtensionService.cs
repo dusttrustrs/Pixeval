@@ -134,17 +134,22 @@ public sealed class ExtensionService : IDisposable
 
         ProcessPendingUninstalls(pendingExtensionUninstallTargets, logger);
 
-        foreach (var host in EnumerateLocalExtensionHosts(AppInfo.ExtensionsFolder))
+        foreach (var searchDirectory in GetExtensionSearchDirectories())
         {
-            var result = TryLoadHostWithResult(
-                host.LibraryPath,
-                logger,
-                out _,
-                out _,
-                host.UninstallTargetRelativePath);
-            if (result is ExtensionHostLoadResult.OutdatedSdk)
-                _ = _outdatedExtensionHostUninstallTargets.Add(host.UninstallTargetRelativePath);
+            foreach (var host in EnumerateLocalExtensionHosts(searchDirectory))
+            {
+                var result = TryLoadHostWithResult(
+                    host.LibraryPath,
+                    logger,
+                    out _,
+                    out _,
+                    host.UninstallTargetRelativePath);
+                if (result is ExtensionHostLoadResult.OutdatedSdk && host.UninstallTargetRelativePath.Length is not 0)
+                    _ = _outdatedExtensionHostUninstallTargets.Add(host.UninstallTargetRelativePath);
+            }
         }
+
+        PlatformExtensionRegistrar.RegisterBuiltInHosts?.Invoke(this, logger);
 
         HostModels.CollectionChanged += (s, _) =>
         {
@@ -152,6 +157,59 @@ public sealed class ExtensionService : IDisposable
                 for (var i = 0; i < c; i++)
                     o[i].Priority = i;
         };
+    }
+
+    public static IEnumerable<string> GetExtensionSearchDirectories()
+    {
+        yield return AppInfo.ExtensionsFolder;
+
+        if (!OperatingSystem.IsIOS() && !OperatingSystem.IsMacOS() && !OperatingSystem.IsMacCatalyst())
+            yield break;
+
+        var bundleExtensions = Path.Combine(AppContext.BaseDirectory, "Extensions");
+        if (Directory.Exists(bundleExtensions))
+            yield return bundleExtensions;
+
+        var bundleFrameworks = Path.Combine(AppContext.BaseDirectory, "Frameworks");
+        if (Directory.Exists(bundleFrameworks))
+            yield return bundleFrameworks;
+    }
+
+    public bool TryRegisterBuiltInHost(
+        IExtensionsHost host,
+        FileLogger logger,
+        out ExtensionsHostModel? model)
+    {
+        model = null;
+        try
+        {
+            if (HostModels.Any(m => string.Equals(m.Name, host.ExtensionName, StringComparison.Ordinal)))
+                return false;
+
+            host.Initialize(CultureInfo.CurrentCulture.Name, AppInfo.TempFolder, AppInfo.ExtensionsFolder, logger);
+            if (!(_extensionSettings.TryGetValue(host.ExtensionName, out var values)))
+            {
+                values = [];
+                _extensionSettings[host.ExtensionName] = values;
+            }
+
+            model = new ExtensionsHostModel(host, values)
+            {
+                IsBuiltIn = true,
+                HostLibraryPath = "",
+                UninstallTargetRelativePath = ""
+            };
+            LoadExtensions(model);
+            InsertHost(model);
+            return true;
+        }
+        catch (Exception ex)
+        {
+            logger.LogError($"Failed to register built-in extension host: {host.ExtensionName}", ex);
+            model?.Dispose();
+            model = null;
+            return false;
+        }
     }
 
     public static IEnumerable<LocalExtensionHost> EnumerateLocalExtensionHosts(string directory)
@@ -170,8 +228,7 @@ public sealed class ExtensionService : IDisposable
             .Order(StringComparer.OrdinalIgnoreCase);
 
         foreach (var path in libraries)
-            if (TryGetUninstallTargetRelativePath(path, out var target))
-                yield return new(path, target);
+            yield return new(path, TryGetUninstallTargetRelativePath(path, out var target) ? target : "");
     }
 
     public static IReadOnlyList<string> GetExtensionHostEntryNames(ZipArchive zipArchive) =>
@@ -226,7 +283,7 @@ public sealed class ExtensionService : IDisposable
 
     public ExtensionHostLoadResult TryLoadHostWithResult(
         string path,
-        ILogger logger,
+        FileLogger logger,
         out ExtensionsHostModel? model,
         out string? outdatedVersion,
         string? uninstallTargetRelativePath = null)
@@ -240,11 +297,14 @@ public sealed class ExtensionService : IDisposable
         var libraryHandleTransferredToModel = false;
         try
         {
-            if (!NativeLibrary.TryLoad(
+            var loaded = OperatingSystem.IsWindows()
+                ? NativeLibrary.TryLoad(
                     path,
                     typeof(ExtensionService).Assembly,
                     DllImportSearchPath.UseDllDirectoryForDependencies | DllImportSearchPath.SafeDirectories,
-                    out libraryHandle))
+                    out libraryHandle)
+                : NativeLibrary.TryLoad(path, out libraryHandle);
+            if (!loaded)
                 return ExtensionHostLoadResult.NativeLibraryLoadFailed;
 
             if (!NativeLibrary.TryGetExport(libraryHandle, nameof(GetExtensionsHost), out var getExtensionsHostPtr))
@@ -276,8 +336,9 @@ public sealed class ExtensionService : IDisposable
             };
             libraryHandleTransferredToModel = true;
         }
-        catch
+        catch (Exception ex)
         {
+            logger.LogError($"Failed to initialize extension host: {path}", ex);
             return libraryHandle == IntPtr.Zero
                 ? ExtensionHostLoadResult.NativeLibraryLoadFailed
                 : ExtensionHostLoadResult.InitializationFailed;
@@ -304,8 +365,9 @@ public sealed class ExtensionService : IDisposable
             InsertHost(loadedModel);
             return ExtensionHostLoadResult.Loaded;
         }
-        catch
+        catch (Exception ex)
         {
+            logger.LogError($"Failed to load sub-extensions for host: {path}", ex);
             loadedModel.Dispose();
             model = null;
             return ExtensionHostLoadResult.ExtensionLoadFailed;
@@ -340,7 +402,7 @@ public sealed class ExtensionService : IDisposable
 
     public bool ScheduleHostUninstall(ExtensionsHostModel model)
     {
-        if (model.UninstallTargetRelativePath.Length is 0)
+        if (model.IsBuiltIn || model.UninstallTargetRelativePath.Length is 0)
             return false;
 
         _ = _pendingExtensionUninstallTargets.Add(model.UninstallTargetRelativePath);
@@ -598,6 +660,7 @@ public sealed class ExtensionService : IDisposable
                     case IStringSettingsExtension i:
                     {
                         var value = values.TryGetTargetOrAddDefault(token, i.DefaultValue);
+                        i.OnValueChanged(value);
                         extensionSettingsGroup.Add(
                             new ExtensionSettingsEntry<IStringSettingsExtension, string>(i, value, t => t.DefaultValue,
                                 i.OnValueChanged));
@@ -606,6 +669,7 @@ public sealed class ExtensionService : IDisposable
                     case IIntOrEnumSettingsExtension i:
                     {
                         var value = values.TryGetTargetOrAddDefault(token, i.DefaultValue);
+                        i.OnValueChanged(value);
                         switch (i)
                         {
                             case IIntSettingsExtension a:
@@ -623,6 +687,7 @@ public sealed class ExtensionService : IDisposable
                     case IColorSettingsExtension i:
                     {
                         var value = values.TryGetTargetOrAddDefault(token, i.DefaultValue);
+                        i.OnValueChanged(value);
                         extensionSettingsGroup.Add(
                             new ExtensionSettingsEntry<IColorSettingsExtension, uint>(i, value, t => t.DefaultValue,
                                 i.OnValueChanged));
@@ -631,15 +696,17 @@ public sealed class ExtensionService : IDisposable
                     case IStringsArraySettingsExtension i:
                     {
                         var value = values.TryGetTargetOrAddDefault(token, i.DefaultValue);
-
+                        ObservableCollection<string> collection = [.. value];
+                        i.OnValueChanged([.. collection]);
                         extensionSettingsGroup.Add(
                             new ExtensionSettingsEntry<IStringsArraySettingsExtension, ObservableCollection<string>>(i,
-                                [.. value], t => [.. t.DefaultValue], t => i.OnValueChanged([.. t])));
+                                collection, t => [.. t.DefaultValue], t => i.OnValueChanged([.. t])));
                         break;
                     }
                     case IDateTimeOffsetSettingsExtension i:
                     {
                         var value = values.TryGetTargetOrAddDefault(token, i.DefaultValue);
+                        i.OnValueChanged(value);
                         extensionSettingsGroup.Add(
                             new ExtensionSettingsEntry<IDateTimeOffsetSettingsExtension, DateTimeOffset>(i, value,
                                 t => t.DefaultValue, i.OnValueChanged));
@@ -648,6 +715,7 @@ public sealed class ExtensionService : IDisposable
                     case IBoolSettingsExtension i:
                     {
                         var value = values.TryGetTargetOrAddDefault(token, i.DefaultValue);
+                        i.OnValueChanged(value);
                         extensionSettingsGroup.Add(
                             new ExtensionSettingsEntry<IBoolSettingsExtension, bool>(i, value, t => t.DefaultValue,
                                 i.OnValueChanged));
@@ -656,6 +724,7 @@ public sealed class ExtensionService : IDisposable
                     case IDoubleSettingsExtension i:
                     {
                         var value = values.TryGetTargetOrAddDefault(token, i.DefaultValue);
+                        i.OnValueChanged(value);
                         extensionSettingsGroup.Add(new ExtensionDoubleSettingsEntry(i, value, t => t.DefaultValue,
                             i.OnValueChanged));
                         break;

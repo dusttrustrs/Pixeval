@@ -16,6 +16,7 @@
     x:DataType="{x:Type viewModels:IllustrationItemViewModel}"
     x:Name="WorkItemRoot"
     Background="{DynamicResource CardBackgroundFillColorDefaultBrush}"
+    CornerRadius="14"
     Design.DataContext="{x:Static utilities:DesignHelper.DesignIllustrationViewModel}"
     RenderTransformOrigin="50%,50%"
     Theme="{StaticResource RoundedButtonStyle}"
@@ -107,8 +108,9 @@
                     Stretch="UniformToFill" />
                 <controls:Skeleton IsVisible="{Binding !#ThumbnailImage.(controls:Source.Loaded)}" />
                 <controls:HeartButton
-                    Width="30"
-                    Height="30"
+                    Width="44"
+                    Height="44"
+                    Padding="7"
                     HorizontalAlignment="Left"
                     VerticalAlignment="Top"
                     Command="{Binding BookmarkCommand}"
@@ -121,12 +123,12 @@
                     </controls:HeartButton.CacheMode>
                 </controls:HeartButton>
                 <Border
-                    Margin="5"
-                    Padding="5"
+                    Margin="8"
+                    Padding="6"
                     HorizontalAlignment="Right"
                     VerticalAlignment="Top"
                     Background="{DynamicResource ControlOnImageFillColorDefaultBrush}"
-                    CornerRadius="{StaticResource ControlCornerRadius}"
+                    CornerRadius="10"
                     IsVisible="{Binding HasSeries}">
                     <fluent:SymbolIcon
                         FontSize="{StaticResource SmallIconFontSize}"
@@ -136,7 +138,7 @@
                 <DockPanel
                     Margin="10"
                     VerticalAlignment="Bottom"
-                    HorizontalSpacing="3"
+                    HorizontalSpacing="4"
                     LastChildFill="False">
                     <controls:PixevalBadge
                         DockPanel.Dock="Left"
@@ -145,12 +147,12 @@
                     <controls:PixevalBadge DockPanel.Dock="Left" Mode="{Binding Entry.SafeRating, Converter={x:Static converters:PixevalConverters.SafeBadgeModeConverter}}" />
                 </DockPanel>
                 <Border
-                    Margin="5"
-                    Padding="5"
+                    Margin="8"
+                    Padding="7,4"
                     HorizontalAlignment="Right"
                     VerticalAlignment="Bottom"
                     Background="{DynamicResource ControlOnImageFillColorDefaultBrush}"
-                    CornerRadius="{StaticResource ControlCornerRadius}"
+                    CornerRadius="10"
                     IsVisible="{Binding !IsPicOne}">
                     <Panel>
                         <controls:IconText

@@ -69,5 +69,14 @@
     "CloseOtherTabs": "关闭其他标签页",
     "CloseTabsToLeft": "关闭左侧标签页",
     "CloseTabsToRight": "关闭右侧标签页"
+  },
+  "MobileNav": {
+    "More": "更多",
+    "Back": "返回",
+    "Search": "搜索",
+    "Share": "分享",
+    "PullToRefresh": "下拉刷新",
+    "ReleaseToRefresh": "释放立即刷新",
+    "Refreshing": "正在刷新..."
   }
 }

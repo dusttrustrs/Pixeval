@@ -2,13 +2,16 @@
 // Licensed under the GPL-3.0 License.
 
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Threading.Tasks;
 using Avalonia.Controls;
+using Avalonia.Input.Platform;
 using Avalonia.Interactivity;
 using Avalonia.Platform.Storage;
 using FluentIcons.Common;
 using Pixeval.I18N;
+using Pixeval.Models.Download;
 using Pixeval.Utilities;
 using Pixeval.ViewModels;
 
@@ -28,7 +31,12 @@ public partial class DownloadItem : UserControl
             return;
 
         if (vm.ActionButtonSymbol is Symbol.Open)
-            await OpenPathAsync(vm.DownloadTask.OpenLocalDestination);
+        {
+            if (PlatformShareHelper.IsNativeShareSupported)
+                await ShareTaskOutputsAsync(vm, vm.DownloadTask.OpenLocalDestination);
+            else
+                await OpenPathAsync(vm.DownloadTask.OpenLocalDestination);
+        }
         else
             vm.ExecutePrimaryAction();
     }
@@ -48,9 +56,30 @@ public partial class DownloadItem : UserControl
         if (ViewModel is not { } vm)
             return;
 
+        if (PlatformShareHelper.IsNativeShareSupported)
+        {
+            var fallbackDir = Path.GetDirectoryName(vm.DownloadTask.OpenLocalDestination);
+            await ShareTaskOutputsAsync(vm, fallbackDir ?? vm.DownloadTask.OpenLocalDestination);
+            return;
+        }
+
         var path = Path.GetDirectoryName(vm.DownloadTask.OpenLocalDestination);
         if (!string.IsNullOrWhiteSpace(path))
             await OpenPathAsync(path);
+    }
+
+    private async void CopyImagePathItem_OnClicked(object? sender, RoutedEventArgs e)
+    {
+        if (ViewModel is not { } vm
+            || TopLevel.GetTopLevel(this) is not { Clipboard: { } clipboard, ViewContainer: { } viewContainer })
+            return;
+
+        var path = vm.DownloadTask.OpenLocalDestination;
+        if (string.IsNullOrWhiteSpace(path))
+            return;
+
+        await clipboard.SetTextAsync(path);
+        viewContainer.ShowSuccess(I18NManager.GetResource(MiscResources.Copied));
     }
 
     private void GoToPageItem_OnClicked(object? sender, RoutedEventArgs e)
@@ -72,8 +101,45 @@ public partial class DownloadItem : UserControl
                 vm.DownloadTask.ErrorMessage);
     }
 
+    private async Task ShareTaskOutputsAsync(DownloadItemViewModel vm, string fallbackPath)
+    {
+        var viewContainer = TopLevel.GetTopLevel(this)?.ViewContainer;
+        try
+        {
+            IReadOnlyList<string> files = DownloadExportHelper.CollectExportableFiles([vm.DownloadTask]);
+            if (files.Count > 0 && PlatformShareHelper.SharePathsAsync is { } sharePathsAsync)
+            {
+                if (await sharePathsAsync(files))
+                    return;
+            }
+
+            var target = vm.DownloadTask.OpenLocalDestination;
+            if ((File.Exists(target) || Directory.Exists(target))
+                && await PlatformShareHelper.SharePathAsync(target))
+                return;
+
+            if (!string.IsNullOrWhiteSpace(fallbackPath)
+                && (File.Exists(fallbackPath) || Directory.Exists(fallbackPath))
+                && await PlatformShareHelper.SharePathAsync(fallbackPath))
+                return;
+
+            viewContainer?.ShowError(
+                I18NManager.GetResource(DownloadItemResources.ActionButtonContentOpen),
+                vm.DownloadTask.OpenLocalDestination);
+        }
+        catch
+        {
+            viewContainer?.ShowError(
+                I18NManager.GetResource(DownloadItemResources.ActionButtonContentOpen),
+                vm.DownloadTask.OpenLocalDestination);
+        }
+    }
+
     private async Task OpenPathAsync(string path)
     {
+        if (PlatformShareHelper.IsNativeShareSupported && await PlatformShareHelper.SharePathAsync(path))
+            return;
+
         if (TopLevel.GetTopLevel(this) is not { Launcher: { } launcher })
             return;
 
@@ -92,14 +158,13 @@ public partial class DownloadItem : UserControl
                 _ = await launcher.LaunchFileInfoAsync(file);
                 return;
             }
-            // todo not exists
+
             TopLevel.GetTopLevel(this)?.ViewContainer?.ShowError(
                 I18NManager.GetResource(DownloadItemResources.ActionButtonContentOpen),
                 path);
         }
         catch
         {
-            // TODO: Show error message
             TopLevel.GetTopLevel(this)?.ViewContainer?.ShowError(
                 I18NManager.GetResource(DownloadItemResources.ActionButtonContentOpen),
                 path);

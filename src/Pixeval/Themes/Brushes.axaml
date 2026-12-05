@@ -115,8 +115,8 @@
             <SolidColorBrush x:Key="AcrylicBackgroundFillColorBaseBrush" Color="#202020" />
             <SolidColorBrush x:Key="AccentAcrylicInAppFillColorBaseBrush" Color="{DynamicResource SystemControlAccentColorDark2}" />
 
-            <SolidColorBrush x:Key="PixevalTranslucentBackground" Color="#8F000000" />
-            <SolidColorBrush x:Key="ViewerDockedPaneBackgroundBrush" Color="#EE1E1E1E" />
+            <SolidColorBrush x:Key="PixevalTranslucentBackground" Color="#B810131C" />
+            <SolidColorBrush x:Key="ViewerDockedPaneBackgroundBrush" Color="#EB141822" />
             <SolidColorBrush x:Key="PixivLogo" Color="#FFFFFF" />
         </ResourceDictionary>
     </ResourceDictionary.ThemeDictionaries>

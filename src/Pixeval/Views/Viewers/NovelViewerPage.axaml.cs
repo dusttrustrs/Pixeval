@@ -6,6 +6,7 @@ using System.Collections.Generic;
 using System.Collections.Specialized;
 using System.ComponentModel;
 using System.Threading.Tasks;
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
@@ -37,6 +38,14 @@ public partial class NovelViewerPage : IconContentPage
     {
         DataContext = viewModel;
         InitializeComponent();
+    }
+
+    protected override void OnSizeChanged(SizeChangedEventArgs e)
+    {
+        base.OnSizeChanged(e);
+        var isNarrow = e.NewSize.Width > 0 && e.NewSize.Width < 800;
+        InfoSplitView.DisplayMode = isNarrow ? SplitViewDisplayMode.Overlay : SplitViewDisplayMode.Inline;
+        ReaderMarkdownBox.Margin = isNarrow ? new Thickness(16, 16) : new Thickness(30, 20);
     }
 
     protected override void OnKeyDown(KeyEventArgs e)

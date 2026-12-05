@@ -444,6 +444,10 @@ namespace Pixeval
         {
             public const string Label = "DownloadItem.CheckErrorMessageInDetailItem.Label";
         }
+        public static class CopyImagePathItem
+        {
+            public const string Label = "DownloadItem.CopyImagePathItem.Label";
+        }
         public static class GoToPageItem
         {
             public const string Label = "DownloadItem.GoToPageItem.Label";
@@ -462,9 +466,13 @@ namespace Pixeval
         public const string CancelSelectionButtonDefaultLabel = "DownloadPage.CancelSelectionButtonDefaultLabel";
         public const string CancelSelectionButtonFormatted = "DownloadPage.CancelSelectionButtonFormatted";
         public const string DeleteDownloadHistoryRecordsFormatted = "DownloadPage.DeleteDownloadHistoryRecordsFormatted";
+        public const string ExportSelectedFailed = "DownloadPage.ExportSelectedFailed";
+        public const string ExportSelectedNoFilesWarning = "DownloadPage.ExportSelectedNoFilesWarning";
+        public const string ExportSelectedSuccessFormatted = "DownloadPage.ExportSelectedSuccessFormatted";
         public const string FetchingFolderSubtitleFormatted = "DownloadPage.FetchingFolderSubtitleFormatted";
         public const string FolderSubtitleFormatted = "DownloadPage.FolderSubtitleFormatted";
         public const string RateLimitedFolderSubtitleFormatted = "DownloadPage.RateLimitedFolderSubtitleFormatted";
+        public const string SelectedCountFormatted = "DownloadPage.SelectedCountFormatted";
         public static class DeleteButton
         {
             public const string Label = "DownloadPage.DeleteButton.Label";
@@ -473,9 +481,17 @@ namespace Pixeval
         {
             public const string Content = "DownloadPage.DeleteLocalFiles.Content";
         }
+        public static class ExportSelectedButton
+        {
+            public const string Label = "DownloadPage.ExportSelectedButton.Label";
+        }
         public static class FilterAutoSuggestBox
         {
             public const string PlaceholderText = "DownloadPage.FilterAutoSuggestBox.PlaceholderText";
+        }
+        public static class MoreMenuButton
+        {
+            public const string ToolTip = "DownloadPage.MoreMenuButton.ToolTip";
         }
         public static class OrdinaryDownloadsButton
         {
@@ -1229,6 +1245,11 @@ namespace Pixeval
             public const string Text = "HomePage.WidthTextBlock.Text";
         }
     }
+    public static class IPListInputResources
+    {
+        public const string DuplicatesWithExistingIP = "IPListInput.DuplicatesWithExistingIP";
+        public const string InvalidIPFormat = "IPListInput.InvalidIPFormat";
+    }
     public static class ImageViewerPageResources
     {
         public const string ApplyingTransformerExtensions = "ImageViewerPage.ApplyingTransformerExtensions";
@@ -1237,11 +1258,6 @@ namespace Pixeval
         public const string OriginalImageLoadedSuccessfully = "ImageViewerPage.OriginalImageLoadedSuccessfully";
         public const string TransformerExtensionFailed = "ImageViewerPage.TransformerExtensionFailed";
         public const string TransformerExtensionFinishedSuccessfully = "ImageViewerPage.TransformerExtensionFinishedSuccessfully";
-    }
-    public static class IPListInputResources
-    {
-        public const string DuplicatesWithExistingIP = "IPListInput.DuplicatesWithExistingIP";
-        public const string InvalidIPFormat = "IPListInput.InvalidIPFormat";
     }
     public static class LoginPageResources
     {
@@ -1312,6 +1328,16 @@ namespace Pixeval
             public const string Description = "MainPage.LoggingIn.Description";
             public const string Failed = "MainPage.LoggingIn.Failed";
             public const string Header = "MainPage.LoggingIn.Header";
+        }
+        public static class MobileNav
+        {
+            public const string Back = "MainPage.MobileNav.Back";
+            public const string More = "MainPage.MobileNav.More";
+            public const string PullToRefresh = "MainPage.MobileNav.PullToRefresh";
+            public const string Refreshing = "MainPage.MobileNav.Refreshing";
+            public const string ReleaseToRefresh = "MainPage.MobileNav.ReleaseToRefresh";
+            public const string Search = "MainPage.MobileNav.Search";
+            public const string Share = "MainPage.MobileNav.Share";
         }
         public static class MoreViewingSettingsItem
         {
@@ -1633,7 +1659,6 @@ namespace Pixeval
         public const string ProxyTextBoxErrorUri = "SettingsMainView.ProxyTextBoxErrorUri";
         public const string ResetSettingConfirmationDialogContent = "SettingsMainView.ResetSettingConfirmationDialogContent";
         public const string ResetSettingConfirmationDialogTitle = "SettingsMainView.ResetSettingConfirmationDialogTitle";
-        public const string SettingsSaved = "SettingsMainView.SettingsSaved";
         public const string UpdateDownloadFailed = "SettingsMainView.UpdateDownloadFailed";
         public const string UpdateDownloadProgressFormatted = "SettingsMainView.UpdateDownloadProgressFormatted";
         public const string UpdateDownloadReadyFormatted = "SettingsMainView.UpdateDownloadReadyFormatted";

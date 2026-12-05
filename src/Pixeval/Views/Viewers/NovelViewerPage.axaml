@@ -36,84 +36,89 @@
             </SplitView.Pane>
 
             <DockPanel>
-                <CommandBar
+                <Border
+                    Margin="12,8,12,4"
+                    Padding="8,2"
                     HorizontalAlignment="Center"
-                    DefaultLabelPosition="Collapsed"
-                    DockPanel.Dock="Top"
-                    IsDynamicOverflowEnabled="True">
-                    <CommandBarButton
-                        Command="{Binding CurrentNovel.BookmarkCommand, FallbackValue={x:Null}}"
-                        CommandParameter="{Binding $self, Mode=OneTime}"
-                        ContextRequested="AddToBookmarkButton_OnClick"
-                        Icon="{markup1:SymbolIconEx Heart,
-                                                    IconVariant={Binding CurrentNovel.IsBookmarkedDisplay,
-                                                                         Converter={x:Static converters:PixevalConverters.StateToIconVariant}}}"
-                        IsVisible="{Binding CurrentNovel.IsBookmarkSupported, FallbackValue={x:False}}"
-                        Label="{I18N {x:Static pixeval:EntryItemResources.AddToBookmark}}" />
-                    <CommandBarSeparator />
-                    <CommandBarButton
-                        Command="{Binding CurrentNovel.SaveCommand, FallbackValue={x:Null}}"
-                        CommandParameter="{Binding $self, Mode=OneTime}"
-                        Icon="{markup:SymbolIcon Save}"
-                        Label="{I18N {x:Static pixeval:EntryItemResources.Save}}" />
-                    <CommandBarSeparator />
-                    <CommandBarButton
-                        Command="{Binding ToggleTranslationCommand}"
-                        CommandParameter="{Binding $self, Mode=OneTime}"
-                        Icon="{markup1:SymbolIconEx Symbol={markup1:EitherBinding {Binding IsTranslationShown},
-                                                                                  TranslateOff,
-                                                                                  TranslateAuto,
-                                                                                  x:TypeArguments=common:Symbol}}"
-                        IsVisible="{Binding HasTranslator}"
-                        Label="{Binding TranslationButtonText}">
-                        <CommandBarButton.ContextMenu>
-                            <ContextMenu ItemsSource="{Binding TransformerExtensionItems}">
-                                <ContextMenu.ItemContainerTheme>
-                                    <ControlTheme
-                                        x:DataType="{x:Type viewers:TextTransformerExtensionCommandItem}"
-                                        BasedOn="{StaticResource {x:Type MenuItem}}"
-                                        TargetType="{x:Type MenuItem}">
-                                        <Setter Property="Command" Value="{Binding Command}" />
-                                        <Setter Property="CommandParameter" Value="{Binding $self}" />
-                                        <Setter Property="Tag" Value="{Binding Extension}" />
-                                        <Setter Property="Header" Value="{Binding Label}" />
-                                        <Setter Property="Icon" Value="{Binding Symbol, Converter={x:Static converters:PixevalConverters.SymbolIconConverter}}" />
-                                        <Setter Property="ToolTip.Tip" Value="{Binding Description}" />
-                                    </ControlTheme>
-                                </ContextMenu.ItemContainerTheme>
-                            </ContextMenu>
-                        </CommandBarButton.ContextMenu>
-                    </CommandBarButton>
-                    <CommandBarSeparator IsVisible="{Binding HasTranslator}" />
-                    <CommandBarButton
-                        Command="{Binding CurrentNovel.AddToWatchLaterCommand, FallbackValue={x:Null}}"
-                        CommandParameter="{Binding $self, Mode=OneTime}"
-                        Icon="{markup1:SymbolIconEx Clock,
-                                                    IconVariant={Binding CurrentNovel.IsInWatchLater,
-                                                                         Converter={x:Static converters:PixevalConverters.BoolToIconVariant}}}"
-                        Label="{I18N {x:Static pixeval:EntryItemResources.AddToWatchLater}}" />
-                    <!--<CommandBarButton
+                    Background="{DynamicResource LiquidGlassSurfaceBrush}"
+                    BorderBrush="{DynamicResource LiquidGlassHighlightBorderBrush}"
+                    BorderThickness="1"
+                    CornerRadius="22"
+                    DockPanel.Dock="Top">
+                    <CommandBar
+                        HorizontalAlignment="Center"
+                        DefaultLabelPosition="Collapsed"
+                        IsDynamicOverflowEnabled="True">
+                        <CommandBarButton
+                            Command="{Binding CurrentNovel.BookmarkCommand, FallbackValue={x:Null}}"
+                            CommandParameter="{Binding $self, Mode=OneTime}"
+                            ContextRequested="AddToBookmarkButton_OnClick"
+                            Icon="{markup1:SymbolIconEx Heart,
+                                                        IconVariant={Binding CurrentNovel.IsBookmarkedDisplay,
+                                                                             Converter={x:Static converters:PixevalConverters.StateToIconVariant}}}"
+                            IsVisible="{Binding CurrentNovel.IsBookmarkSupported, FallbackValue={x:False}}"
+                            Label="{I18N {x:Static pixeval:EntryItemResources.AddToBookmark}}" />
+                        <CommandBarSeparator />
+                        <CommandBarButton
+                            Command="{Binding CurrentNovel.SaveCommand, FallbackValue={x:Null}}"
+                            CommandParameter="{Binding $self, Mode=OneTime}"
+                            Icon="{markup:SymbolIcon Save}"
+                            Label="{I18N {x:Static pixeval:EntryItemResources.Save}}" />
+                        <CommandBarSeparator />
+                        <CommandBarButton
+                            Command="{Binding ToggleTranslationCommand}"
+                            CommandParameter="{Binding $self, Mode=OneTime}"
+                            Icon="{markup1:SymbolIconEx Symbol={markup1:EitherBinding {Binding IsTranslationShown},
+                                                                                      TranslateOff,
+                                                                                      TranslateAuto,
+                                                                                      x:TypeArguments=common:Symbol}}"
+                            IsVisible="{Binding HasTranslator}"
+                            Label="{Binding TranslationButtonText}">
+                            <CommandBarButton.ContextMenu>
+                                <ContextMenu ItemsSource="{Binding TransformerExtensionItems}">
+                                    <ContextMenu.ItemContainerTheme>
+                                        <ControlTheme
+                                            x:DataType="{x:Type viewers:TextTransformerExtensionCommandItem}"
+                                            BasedOn="{StaticResource {x:Type MenuItem}}"
+                                            TargetType="{x:Type MenuItem}">
+                                            <Setter Property="Command" Value="{Binding Command}" />
+                                            <Setter Property="CommandParameter" Value="{Binding $self}" />
+                                            <Setter Property="Tag" Value="{Binding Extension}" />
+                                            <Setter Property="Header" Value="{Binding Label}" />
+                                            <Setter Property="Icon" Value="{Binding Symbol, Converter={x:Static converters:PixevalConverters.SymbolIconConverter}}" />
+                                            <Setter Property="ToolTip.Tip" Value="{Binding Description}" />
+                                        </ControlTheme>
+                                    </ContextMenu.ItemContainerTheme>
+                                </ContextMenu>
+                            </CommandBarButton.ContextMenu>
+                        </CommandBarButton>
+                        <CommandBarSeparator IsVisible="{Binding HasTranslator}" />
+                        <CommandBarButton
+                            Command="{Binding CurrentNovel.AddToWatchLaterCommand, FallbackValue={x:Null}}"
+                            CommandParameter="{Binding $self, Mode=OneTime}"
+                            Icon="{markup1:SymbolIconEx Clock,
+                                                        IconVariant={Binding CurrentNovel.IsInWatchLater,
+                                                                             Converter={x:Static converters:PixevalConverters.BoolToIconVariant}}}"
+                            Label="{I18N {x:Static pixeval:EntryItemResources.AddToWatchLater}}" />
+                        <CommandBarButton
                             Click="{x:Static utilities:AvaloniaHelper.CopyTagToClipboard}"
-                            Icon="{markup:SymbolIcon Link}"
-                            Label="{I18N {x:Static pixeval:EntryItemResources.GenerateLink}}"
-                            Tag="{Binding CurrentNovel.AppUri}" />-->
-                    <CommandBarButton
-                        Click="{x:Static utilities:AvaloniaHelper.CopyTagToClipboard}"
-                        Icon="{markup:SymbolIcon LinkMultiple}"
-                        Label="{I18N {x:Static pixeval:EntryItemResources.GenerateWebLink}}"
-                        Tag="{Binding CurrentNovel.WebsiteUri, FallbackValue={x:Null}}" />
-                    <CommandBarButton
-                        Click="{x:Static utilities:AvaloniaHelper.LaunchUriTagInWebBrowser}"
-                        Icon="{markup:SymbolIcon GlobeArrowUp}"
-                        Label="{I18N {x:Static pixeval:EntryItemResources.OpenInWebBrowser}}"
-                        Tag="{Binding CurrentNovel.WebsiteUri, FallbackValue={x:Null}}" />
-                </CommandBar>
+                            Icon="{markup:SymbolIcon LinkMultiple}"
+                            Label="{I18N {x:Static pixeval:EntryItemResources.GenerateWebLink}}"
+                            Tag="{Binding CurrentNovel.WebsiteUri, FallbackValue={x:Null}}" />
+                        <CommandBarButton
+                            Click="{x:Static utilities:AvaloniaHelper.LaunchUriTagInWebBrowser}"
+                            Icon="{markup:SymbolIcon GlobeArrowUp}"
+                            Label="{I18N {x:Static pixeval:EntryItemResources.OpenInWebBrowser}}"
+                            Tag="{Binding CurrentNovel.WebsiteUri, FallbackValue={x:Null}}" />
+                    </CommandBar>
+                </Border>
 
                 <Border Background="{Binding NovelBackground, Converter={x:Static converters:PixevalConverters.OptionalColorToBrush}}">
                     <Panel>
                         <controls:NovelMarkdownBox
+                            x:Name="ReaderMarkdownBox"
                             MaxWidth="{Binding NovelMaxWidth}"
-                            Margin="30,20"
+                            Margin="20,16"
                             HyperlinkClicked="MarkdownBox_OnHyperlinkClicked"
                             Markdown="{Binding CurrentMarkdown}"
                             MarkdownFontFamily="{Binding NovelFontFamilyObject}"
@@ -171,50 +176,56 @@
             </ListBox.ItemsPanel>
             <ListBox.ItemTemplate>
                 <DataTemplate x:DataType="{x:Type novel:NovelItemViewModel}">
-                    <Image
-                        Width="80"
-                        Height="80"
-                        controls:Source.Cache="{Binding ThumbnailUrl}"
-                        Stretch="UniformToFill" />
+                    <Border ClipToBounds="True" CornerRadius="10">
+                        <Image
+                            Width="80"
+                            Height="80"
+                            controls:Source.Cache="{Binding ThumbnailUrl}"
+                            Stretch="UniformToFill" />
+                    </Border>
                 </DataTemplate>
             </ListBox.ItemTemplate>
         </ListBox>
 
         <Border
             Grid.Row="2"
-            Height="48"
-            Padding="5,0"
+            MinHeight="52"
+            Margin="12,8"
+            Padding="10,4"
             HorizontalAlignment="Stretch"
             VerticalAlignment="Stretch"
-            Background="{DynamicResource LayerOnMicaBaseAltFillColorDefaultBrush}">
-            <Grid ColumnDefinitions="Auto,*,Auto">
-                <StackPanel
+            Background="{DynamicResource LiquidGlassDockBrush}"
+            BorderBrush="{DynamicResource LiquidGlassHighlightBorderBrush}"
+            BorderThickness="1"
+            CornerRadius="24">
+            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
+                <CommandBar
                     Grid.Column="0"
-                    Orientation="Horizontal"
-                    Spacing="20">
-                    <CommandBar DefaultLabelPosition="Collapsed" IsDynamicOverflowEnabled="True">
-                        <CommandBarToggleButton
-                            Icon="{markup:SymbolIcon Info}"
-                            IsChecked="{Binding #InfoSplitView.IsPaneOpen}"
-                            Label="{I18N {x:Static pixeval:EntryViewerPageResources.InfoAndComments}}" />
-                        <CommandBarToggleButton
-                            Icon="{markup:SymbolIcon PanelBottomExpand}"
-                            IsChecked="{Binding IsBottomListOpen}"
-                            Label="{I18N {x:Static pixeval:MiscResources.OpenBottomList}}" />
-                    </CommandBar>
-                    <controls:IconText
-                        MaxWidth="350"
-                        VerticalAlignment="Center"
-                        Foreground="{DynamicResource TextFillColorSecondaryBrush}"
-                        IsVisible="{Binding CurrentNovel.Entry.Title, Converter={x:Static StringConverters.IsNotNullOrEmpty}, FallbackValue={x:Null}}"
-                        Symbol="AppTitle"
-                        Text="{Binding CurrentNovel.Entry.Title, FallbackValue={x:Null}}" />
-                </StackPanel>
+                    DefaultLabelPosition="Collapsed"
+                    IsDynamicOverflowEnabled="True">
+                    <CommandBarToggleButton
+                        Icon="{markup:SymbolIcon Info}"
+                        IsChecked="{Binding #InfoSplitView.IsPaneOpen}"
+                        Label="{I18N {x:Static pixeval:EntryViewerPageResources.InfoAndComments}}" />
+                    <CommandBarToggleButton
+                        Icon="{markup:SymbolIcon PanelBottomExpand}"
+                        IsChecked="{Binding IsBottomListOpen}"
+                        Label="{I18N {x:Static pixeval:MiscResources.OpenBottomList}}" />
+                </CommandBar>
+
+                <controls:IconText
+                    Grid.Column="1"
+                    VerticalAlignment="Center"
+                    Foreground="{DynamicResource TextFillColorSecondaryBrush}"
+                    IsVisible="{Binding CurrentNovel.Entry.Title, Converter={x:Static StringConverters.IsNotNullOrEmpty}, FallbackValue={x:Null}}"
+                    Symbol="AppTitle"
+                    Text="{Binding CurrentNovel.Entry.Title, FallbackValue={x:Null}}" />
 
                 <StackPanel
                     Grid.Column="2"
+                    VerticalAlignment="Center"
                     Orientation="Horizontal"
-                    Spacing="20">
+                    Spacing="12">
                     <TextBlock
                         VerticalAlignment="Center"
                         Foreground="{DynamicResource TextFillColorSecondaryBrush}"

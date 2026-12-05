@@ -15,13 +15,14 @@
     xmlns:work="using:Pixeval.Views.Work"
     x:DataType="{x:Type novel:NovelItemViewModel}"
     x:Name="WorkItemRoot"
-    Background="{DynamicResource CardBackgroundFillColorDefaultBrush}"
+    Background="{DynamicResource LiquidGlassSurfaceBrush}"
+    CornerRadius="18"
     Design.DataContext="{x:Static utilities:DesignHelper.DesignNovelViewModel}"
     Theme="{StaticResource RoundedButtonStyle}"
     mc:Ignorable="d"
     d:DesignHeight="200"
     d:DesignWidth="400">
-    <ContentControl>
+    <ContentControl ClipToBounds="True">
         <Grid ClipToBounds="True" ColumnDefinitions="Auto,*">
             <Grid.ContextMenu>
                 <ContextMenu Opening="WorkMenu_OnOpening">
@@ -126,8 +127,9 @@
 
             <controls:HeartButton
                 Grid.Column="0"
-                Width="30"
-                Height="30"
+                Width="44"
+                Height="44"
+                Padding="7"
                 HorizontalAlignment="Left"
                 VerticalAlignment="Top"
                 Command="{Binding BookmarkCommand}"
@@ -141,7 +143,7 @@
 
             <DockPanel
                 Grid.Column="1"
-                Margin="10"
+                Margin="12"
                 HorizontalSpacing="10"
                 VerticalSpacing="10">
                 <TextBlock
@@ -159,7 +161,7 @@
                         Text="{Binding Entry.CreateDate, Converter={x:Static converters:PixevalConverters.DateTimeShortDate}}"
                         TextTrimming="CharacterEllipsis"
                         Theme="{StaticResource BodyTextBlockStyle}" />
-                    <Button Padding="2" Click="AuthorButton_OnClick">
+                    <Button Padding="4,2" Click="AuthorButton_OnClick">
                         <TextBlock
                             x:Name="AuthorTextBlock"
                             Foreground="{DynamicResource TextFillColorSecondaryBrush}"
@@ -189,7 +191,7 @@
                 </DockPanel>
                 <DockPanel
                     DockPanel.Dock="Bottom"
-                    HorizontalSpacing="3"
+                    HorizontalSpacing="4"
                     LastChildFill="False">
                     <controls:PixevalBadge
                         DockPanel.Dock="Left"
@@ -204,15 +206,15 @@
                     ItemsSource="{Binding Entry.Tags}">
                     <ItemsControl.ItemsPanel>
                         <ItemsPanelTemplate>
-                            <WrapPanel ItemSpacing="5" LineSpacing="5" />
+                            <WrapPanel ItemSpacing="6" LineSpacing="6" />
                         </ItemsPanelTemplate>
                     </ItemsControl.ItemsPanel>
                     <ItemsControl.ItemTemplate>
                         <DataTemplate x:DataType="{x:Type model:Tag}">
                             <Button
-                                Padding="2"
+                                Padding="6,2"
                                 Click="TagButton_OnClicked"
-                                CornerRadius="{StaticResource ControlCornerRadius}">
+                                CornerRadius="10">
                                 <TextBlock
                                     Foreground="{DynamicResource TextFillColorSecondaryBrush}"
                                     Text="{Binding ToolTip, Mode=OneTime}"

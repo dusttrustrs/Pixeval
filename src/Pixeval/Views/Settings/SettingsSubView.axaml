@@ -13,7 +13,7 @@
         <x:Double x:Key="ToggleSwitchThemeMinWidth">0</x:Double>
     </ContentPage.Resources>
     <ScrollViewer>
-        <ItemsControl x:Name="ItemsControl" Margin="20">
+        <ItemsControl x:Name="ItemsControl" Margin="16,12,16,96">
             <ItemsControl.ItemsPanel>
                 <ItemsPanelTemplate>
                     <StackPanel Spacing="{StaticResource SettingStackPanelSpacing}" />

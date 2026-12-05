@@ -17,6 +17,7 @@ public static class FloatingPane
     private const string CloseProximityClass = "close-proximity";
     private const string NotProximityClass = "not-proximity";
     private const string TemporaryVisibleClass = "temporary-visible";
+    private const string TouchVisibleClass = "touch-visible";
 
     public static readonly AttachedProperty<bool> IsEnabledProperty =
         AvaloniaProperty.RegisterAttached<Control, bool>(
@@ -114,6 +115,21 @@ public static class FloatingPane
                 state.TemporaryVisibleDelayTask = null;
             },
             duration ?? GetTemporaryVisibleDuration(element));
+    }
+
+    public static bool GetTouchVisible(Control element) => element.Classes.Contains(TouchVisibleClass);
+
+    public static void SetTouchVisible(Control element, bool visible)
+    {
+        ClearTemporaryVisible(element);
+        element.Classes.Set(TouchVisibleClass, visible);
+    }
+
+    public static bool ToggleTouchVisible(Control element)
+    {
+        var next = !GetTouchVisible(element);
+        SetTouchVisible(element, next);
+        return next;
     }
 
     internal static void RefreshHostRegistration(Control element)

@@ -1,4 +1,4 @@
-﻿<UserControl
+<UserControl
     x:Class="Pixeval.Views.Home.HomePageCardControl"
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
@@ -88,8 +88,8 @@
         </Style>
 
         <Style Selector="Border#CardBorder">
-            <Setter Property="Background" Value="{DynamicResource CardBackgroundFillColorDefaultBrush}" />
-            <Setter Property="BorderBrush" Value="{DynamicResource CardStrokeColorDefaultBrush}" />
+            <Setter Property="Background" Value="{DynamicResource LiquidGlassSurfaceBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource LiquidGlassHighlightBorderBrush}" />
         </Style>
 
         <Style Selector="local|HomePageCardControl.editing.selected Border#CardBorder">
@@ -118,31 +118,32 @@
         PointerReleased="Card_OnPointerReleased">
         <Border
             x:Name="CardBorder"
-            Padding="12"
+            Padding="16"
             BorderThickness="1"
             ClipToBounds="True"
-            CornerRadius="{StaticResource OverlayCornerRadius}">
-            <DockPanel VerticalSpacing="8">
+            CornerRadius="20">
+            <DockPanel VerticalSpacing="10">
                 <Grid
-                    MinHeight="32"
-                    ColumnDefinitions="Auto,*,32"
-                    ColumnSpacing="8"
+                    MinHeight="44"
+                    ColumnDefinitions="Auto,*,44"
+                    ColumnSpacing="10"
                     DockPanel.Dock="Top"
                     IsVisible="{Binding !HideHomePageCardTitle, Source={x:Static views:PixevalSettings.Instance}}">
                     <fluent:SymbolIcon
                         VerticalAlignment="Center"
-                        FontSize="18"
+                        FontSize="20"
                         IconVariant="Color"
                         Symbol="{Binding #Root.CardSymbol}" />
                     <Button
                         Grid.Column="2"
-                        Width="32"
-                        Height="32"
+                        Width="44"
+                        Height="44"
                         Padding="0"
                         Command="{Binding $parent[local:HomePageCardControl].OpenCardPageCommand}"
-                        Content="{markup:SymbolIcon Open}"
+                        Content="{markup:SymbolIcon Open,
+                                                    FontSize=18}"
                         IsVisible="{Binding !#Root.IsEditing}"
-                        Theme="{StaticResource TransparentButtonStyle}"
+                        Theme="{DynamicResource GlassIconButtonTheme}"
                         ToolTip.Tip="{I18N {x:Static pixeval:HomePageResources+OpenCardPageButton.ToolTip}}" />
                     <TextBlock
                         Grid.Column="1"
@@ -165,10 +166,10 @@
                             <ItemsPanelTemplate>
                                 <controls:VirtualizingUniformGrid
                                     ItemSize="150"
-                                    ItemSpacing="8"
+                                    ItemSpacing="10"
                                     ItemsAlignment="Stretch"
                                     LineSize="100"
-                                    LineSpacing="8"
+                                    LineSpacing="10"
                                     MaxItemsInLine="{Binding Items.Count}"
                                     MaxLines="{Binding Items.Count}"
                                     MinItemsInLine="1"
@@ -181,7 +182,7 @@
                                     Classes="preview-item"
                                     Command="{Binding $parent[local:HomePageCardControl].OpenPreviewItemCommand}"
                                     CommandParameter="{Binding $self}">
-                                    <Border ClipToBounds="True" CornerRadius="{StaticResource ControlCornerRadius}">
+                                    <Border ClipToBounds="True" CornerRadius="14">
                                         <Image controls:Source.Cache="{Binding ThumbnailUrl}" Stretch="UniformToFill" />
                                     </Border>
                                 </Button>
@@ -200,7 +201,7 @@
                                             Text="{Binding Entry.Title}"
                                             TextTrimming="CharacterEllipsis"
                                             TextWrapping="Wrap" />
-                                        <Border ClipToBounds="True" CornerRadius="{StaticResource ControlCornerRadius}">
+                                        <Border ClipToBounds="True" CornerRadius="14">
                                             <Image controls:Source.Cache="{Binding ThumbnailUrl}" Stretch="UniformToFill" />
                                         </Border>
                                     </DockPanel>
@@ -229,7 +230,7 @@
                                             Text="{Binding Entry.PureTitle}"
                                             TextTrimming="CharacterEllipsis"
                                             TextWrapping="Wrap" />
-                                        <Border ClipToBounds="True" CornerRadius="{StaticResource ControlCornerRadius}">
+                                        <Border ClipToBounds="True" CornerRadius="14">
                                             <Image controls:Source.Cache="{Binding ThumbnailUrl}" Stretch="UniformToFill" />
                                         </Border>
                                     </DockPanel>

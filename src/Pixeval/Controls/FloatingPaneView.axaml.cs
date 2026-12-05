@@ -183,6 +183,14 @@ public class FloatingPaneView : ContentControl
     private void OnSizeChanged(object? sender, SizeChangedEventArgs e)
     {
         // Keep the info pane usable on portrait-sized viewer regions.
-        DockPosition = e.NewSize.Height > e.NewSize.Width ? Dock.Bottom : Dock.Left;
+        var isPortrait = e.NewSize.Height > e.NewSize.Width;
+        DockPosition = isPortrait ? Dock.Bottom : Dock.Left;
+
+        if (e.NewSize.Width > 0)
+            FloatingPaneWidth = double.Min(360, double.Max(260, e.NewSize.Width - (FloatingPaneMargin * 2)));
+
+        DockedPaneSize = isPortrait && e.NewSize.Height > 0
+            ? double.Min(420, double.Max(240, e.NewSize.Height * 0.48))
+            : 360;
     }
 }

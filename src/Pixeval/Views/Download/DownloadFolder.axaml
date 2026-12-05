@@ -11,31 +11,40 @@
     x:DataType="{x:Type viewModels:DownloadFolderViewModel}"
     HorizontalAlignment="Stretch"
     mc:Ignorable="d"
-    d:DesignHeight="90"
+    d:DesignHeight="96"
     d:DesignWidth="800">
     <Button
-        Margin="8"
-        Padding="12"
+        MinHeight="72"
+        Margin="12,6"
+        Padding="16,12"
         HorizontalAlignment="Stretch"
         HorizontalContentAlignment="Stretch"
-        Background="{DynamicResource CardBackgroundFillColorDefaultBrush}"
+        Background="{DynamicResource LiquidGlassSurfaceBrush}"
+        BorderBrush="{DynamicResource LiquidGlassHighlightBorderBrush}"
+        BorderThickness="1"
+        Classes="tactile-press"
         Click="Button_OnClicked"
-        CornerRadius="8">
+        CornerRadius="18">
         <Grid
             HorizontalAlignment="Stretch"
             ColumnDefinitions="Auto,*,Auto"
-            ColumnSpacing="12">
+            ColumnSpacing="14">
             <controls:AvatarImage
                 Grid.Column="0"
-                Width="48"
-                Height="48"
+                Width="52"
+                Height="52"
                 VerticalAlignment="Center"
                 controls:Source.Cache="{Binding Subscription.AvatarUrl}" />
             <fluent:SymbolIcon
                 Grid.Column="2"
                 VerticalAlignment="Center"
+                FontSize="16"
+                Foreground="{DynamicResource TextFillColorSecondaryBrush}"
                 Symbol="ChevronRight" />
-            <StackPanel Grid.Column="1" Spacing="4">
+            <StackPanel
+                Grid.Column="1"
+                VerticalAlignment="Center"
+                Spacing="4">
                 <TextBlock
                     Text="{Binding Title}"
                     TextTrimming="CharacterEllipsis"
@@ -47,6 +56,7 @@
                 <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
                     <TextBlock
                         Grid.Column="0"
+                        FontSize="12"
                         Foreground="{DynamicResource TextFillColorSecondaryBrush}"
                         MaxLines="1"
                         Text="{Binding Subtitle}"
@@ -54,7 +64,7 @@
                     <StackPanel
                         Grid.Column="1"
                         HorizontalAlignment="Right"
-                        VerticalAlignment="Top"
+                        VerticalAlignment="Center"
                         Orientation="Horizontal"
                         Spacing="5">
                         <controls:DigitalSignalItem

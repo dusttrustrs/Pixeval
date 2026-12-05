@@ -65,9 +65,9 @@ public partial class ExtensionsPage : IconContentPage
 
         foreach (var file in files)
         {
-            var fileInfo = new FileInfo(file.Path.LocalPath);
-            var fileName = fileInfo.Name;
-            switch (fileInfo.Extension.ToLowerInvariant())
+            var fileName = file.Name;
+            var fileExtension = Path.GetExtension(fileName).ToLowerInvariant();
+            switch (fileExtension)
             {
                 case { } ext when ext == ExtensionService.NativeLibraryExtension:
                 {
@@ -81,12 +81,15 @@ public partial class ExtensionsPage : IconContentPage
 
                     try
                     {
-                        _ = fileInfo.CopyTo(newLibraryPath);
+                        await using var input = await file.OpenReadAsync();
+                        await using var output = FileHelper.OpenAsyncWriteCreateParent(newLibraryPath);
+                        await input.CopyToAsync(output);
                     }
                     catch (Exception ex)
                     {
                         viewContainer.ShowError(I18NManager.GetResource(ExtensionsPageResources.ExtensionLoadFailed),
                             $"{fileName}: {ex.Message}");
+                        continue;
                     }
 
                     LoadExtension(newLibraryPath, fileName);
@@ -94,21 +97,27 @@ public partial class ExtensionsPage : IconContentPage
                     break;
                 }
                 case ".zip":
+                {
+                    var tempZipPath = Path.Combine(AppInfo.TempFolder, $"{Guid.NewGuid():N}_{fileName}");
                     try
                     {
+                        await using (var input = await file.OpenReadAsync())
+                        await using (var output = FileHelper.OpenAsyncWriteCreateParent(tempZipPath))
+                            await input.CopyToAsync(output);
+
                         var (destinationDirectory, hostLibraryEntryNames) = await Task.Run(() =>
                         {
-                            using var zipArchive = ZipFile.OpenRead(fileInfo.FullName);
+                            using var zipArchive = ZipFile.OpenRead(tempZipPath);
                             return ExtensionService.CreateExtensionZipExtractionPlan(
                                 zipArchive,
-                                fileInfo.FullName,
+                                fileName,
                                 AppInfo.ExtensionsFolder);
                         });
 
                         if (hostLibraryEntryNames.Count is not 0)
                         {
                             await Task.Run(() =>
-                                ZipFile.ExtractToDirectory(fileInfo.FullName, destinationDirectory));
+                                ZipFile.ExtractToDirectory(tempZipPath, destinationDirectory, overwriteFiles: true));
 
                             foreach (var libraryName in hostLibraryEntryNames)
                             {
@@ -125,8 +134,14 @@ public partial class ExtensionsPage : IconContentPage
                         viewContainer.ShowError(I18NManager.GetResource(ExtensionsPageResources.ExtensionLoadFailed),
                             $"{fileName}: {ex.Message}");
                     }
+                    finally
+                    {
+                        if (File.Exists(tempZipPath))
+                            File.Delete(tempZipPath);
+                    }
 
                     break;
+                }
             }
         }
 
@@ -197,9 +212,16 @@ public partial class ExtensionsPage : IconContentPage
                 count));
     }
 
-    private void OpenExtensionsOnClick(object? sender, RoutedEventArgs e)
+    private async void OpenExtensionsOnClick(object? sender, RoutedEventArgs e)
     {
-        _ = TopLevel.GetTopLevel(this)?.Launcher.LaunchDirectoryInfoAsync(new DirectoryInfo(AppInfo.ExtensionsFolder));
+        if (PlatformShareHelper.IsNativeShareSupported)
+        {
+            _ = await PlatformShareHelper.SharePathAsync(AppInfo.ExtensionsFolder);
+            return;
+        }
+
+        _ = await (TopLevel.GetTopLevel(this)?.Launcher.LaunchDirectoryInfoAsync(new DirectoryInfo(AppInfo.ExtensionsFolder))
+                   ?? Task.FromResult(false));
     }
 
     private void ExtensionsHelpOnClick(object? sender, RoutedEventArgs e)

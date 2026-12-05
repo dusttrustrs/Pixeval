@@ -11,62 +11,88 @@
     xmlns:viewModels="using:Pixeval.ViewModels"
     xmlns:views="using:Pixeval.Views"
     x:DataType="{x:Type viewModels:LoginPageViewModel}"
+    Background="Transparent"
     mc:Ignorable="d"
-    d:DesignHeight="450"
-    d:DesignWidth="800">
+    d:DesignHeight="640"
+    d:DesignWidth="420">
     <views:IconContentPage.DataContext>
         <viewModels:LoginPageViewModel />
     </views:IconContentPage.DataContext>
     <views:IconContentPage.Resources>
         <DataTemplate x:DataType="{x:Type database:LoginUserEntry}" x:Key="LoginUserTemplate">
-            <controls:UserBasicInfoPresenter Margin="20,5" User="{Binding TokenUser}" />
+            <controls:UserBasicInfoPresenter Margin="12,6" User="{Binding TokenUser}" />
         </DataTemplate>
     </views:IconContentPage.Resources>
-    <StackPanel
-        Width="300"
-        Margin="50"
-        VerticalAlignment="Center"
-        DockPanel.Dock="Right"
-        Spacing="10">
-        <StackPanel Orientation="Horizontal" Spacing="10">
-            <PathIcon
-                Width="82"
-                Height="29"
-                HorizontalAlignment="Left"
-                Data="{markup1:SvgPath {x:Static pixeval:SvgResources.Pixiv}}"
-                Foreground="{DynamicResource PixivLogo}" />
-            <TextBlock
+    <ScrollViewer>
+        <Grid MinHeight="480" Margin="20,32">
+            <Border
+                MaxWidth="420"
+                Padding="26,30"
+                HorizontalAlignment="Stretch"
                 VerticalAlignment="Center"
-                Text="{I18N {x:Static pixeval:LoginPageResources.LoginHeader}}"
-                Theme="{StaticResource SubtitleTextBlockStyle}" />
-        </StackPanel>
-        <ContentControl
-            Content="{Binding SelectedUser}"
-            ContentTemplate="{StaticResource LoginUserTemplate}"
-            IsVisible="{Binding HasSelectedUser}" />
-        <AutoCompleteBox
-            HorizontalAlignment="Stretch"
-            FilterMode="Custom"
-            IsEnabled="{Binding !IsLoginInProgress}"
-            IsTextCompletionEnabled="False"
-            ItemFilter="{x:Static viewModels:LoginPageViewModel.LoginUserFilter}"
-            ItemSelector="{x:Static viewModels:LoginPageViewModel.LoginUserTextSelector}"
-            ItemTemplate="{StaticResource LoginUserTemplate}"
-            ItemsSource="{Binding Users}"
-            MinimumPrefixLength="0"
-            PlaceholderText="{I18N {x:Static pixeval:LoginPageResources+RefreshTokenBox.PlaceholderText}}"
-            SelectedItem="{Binding SelectedUser, Mode=TwoWay}"
-            Tapped="RefreshTokenBox_OnTapped"
-            Text="{Binding RefreshToken, Mode=TwoWay}" />
-        <Button
-            HorizontalAlignment="Stretch"
-            Click="LoginButton_OnClick"
-            Content="{I18N {x:Static pixeval:LoginPageResources+RefreshTokenButton.Content}}"
-            IsEnabled="{Binding !IsLoginInProgress}" />
-        <Button
-            HorizontalAlignment="Stretch"
-            Click="OpenWebView_OnClick"
-            Content="{I18N {x:Static pixeval:LoginPageResources+WebViewButton.Content}}"
-            IsEnabled="{Binding !IsLoginInProgress}" />
-    </StackPanel>
+                Background="{DynamicResource LiquidGlassSurfaceBrush}"
+                BorderBrush="{DynamicResource LiquidGlassHighlightBorderBrush}"
+                BorderThickness="1"
+                BoxShadow="0 16 40 0 #40000000"
+                CornerRadius="26">
+                <StackPanel Spacing="16">
+                    <StackPanel Orientation="Horizontal" Spacing="12">
+                        <PathIcon
+                            Width="86"
+                            Height="30"
+                            HorizontalAlignment="Left"
+                            Data="{markup1:SvgPath {x:Static pixeval:SvgResources.Pixiv}}"
+                            Foreground="{DynamicResource PixivLogo}" />
+                        <TextBlock
+                            VerticalAlignment="Center"
+                            Text="{I18N {x:Static pixeval:LoginPageResources.LoginHeader}}"
+                            Theme="{StaticResource SubtitleTextBlockStyle}" />
+                    </StackPanel>
+
+                    <Border
+                        Padding="8,4"
+                        Background="{DynamicResource MobileSurfaceCardBrush}"
+                        CornerRadius="16"
+                        IsVisible="{Binding HasSelectedUser}">
+                        <ContentControl
+                            Content="{Binding SelectedUser}"
+                            ContentTemplate="{StaticResource LoginUserTemplate}" />
+                    </Border>
+
+                    <AutoCompleteBox
+                        MinHeight="48"
+                        HorizontalAlignment="Stretch"
+                        CornerRadius="14"
+                        FilterMode="Custom"
+                        IsEnabled="{Binding !IsLoginInProgress}"
+                        IsTextCompletionEnabled="False"
+                        ItemFilter="{x:Static viewModels:LoginPageViewModel.LoginUserFilter}"
+                        ItemSelector="{x:Static viewModels:LoginPageViewModel.LoginUserTextSelector}"
+                        ItemTemplate="{StaticResource LoginUserTemplate}"
+                        ItemsSource="{Binding Users}"
+                        MinimumPrefixLength="0"
+                        PlaceholderText="{I18N {x:Static pixeval:LoginPageResources+RefreshTokenBox.PlaceholderText}}"
+                        SelectedItem="{Binding SelectedUser, Mode=TwoWay}"
+                        Tapped="RefreshTokenBox_OnTapped"
+                        Text="{Binding RefreshToken, Mode=TwoWay}" />
+
+                    <Button
+                        MinHeight="48"
+                        HorizontalAlignment="Stretch"
+                        Click="OpenWebView_OnClick"
+                        Content="{I18N {x:Static pixeval:LoginPageResources+WebViewButton.Content}}"
+                        IsEnabled="{Binding !IsLoginInProgress}"
+                        Theme="{DynamicResource GlassAccentPillButtonTheme}" />
+
+                    <Button
+                        MinHeight="48"
+                        HorizontalAlignment="Stretch"
+                        Click="LoginButton_OnClick"
+                        Content="{I18N {x:Static pixeval:LoginPageResources+RefreshTokenButton.Content}}"
+                        IsEnabled="{Binding !IsLoginInProgress}"
+                        Theme="{DynamicResource GlassPillButtonTheme}" />
+                </StackPanel>
+            </Border>
+        </Grid>
+    </ScrollViewer>
 </views:IconContentPage>

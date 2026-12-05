@@ -27,10 +27,13 @@ public sealed partial class HomePage : IDisposable
         _activeCardControl = null;
         _selectedCard = null;
 
-        foreach (var control in HomeGrid.Children.OfType<HomePageCardControl>().ToList())
+        foreach (var control in HomeGrid.Children.OfType<HomePageCardControl>()
+                     .Concat(MobileCardsPanel.Children.OfType<HomePageCardControl>())
+                     .ToList())
             DisposeCardControl(control);
 
         HomeGrid.Children.Clear();
+        MobileCardsPanel.Children.Clear();
         GuideGrid.Children.Clear();
         DataContext = null;
     }

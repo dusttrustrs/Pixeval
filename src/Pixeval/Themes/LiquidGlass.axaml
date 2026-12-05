@@ -1,0 +1,203 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <ResourceDictionary.ThemeDictionaries>
+        <ResourceDictionary x:Key="Light">
+            <LinearGradientBrush x:Key="MobileCanvasBackgroundBrush" StartPoint="0%,0%" EndPoint="0%,100%">
+                <GradientStop Offset="0" Color="#F4F6FB" />
+                <GradientStop Offset="1" Color="#EAEFF8" />
+            </LinearGradientBrush>
+
+            <SolidColorBrush x:Key="MobileSurfaceCardBrush" Color="#D9FFFFFF" />
+            <SolidColorBrush x:Key="MobileSurfaceElevatedBrush" Color="#EEFFFFFF" />
+
+            <LinearGradientBrush x:Key="LiquidGlassSurfaceBrush" StartPoint="0%,0%" EndPoint="0%,100%">
+                <GradientStop Offset="0" Color="#E6FFFFFF" />
+                <GradientStop Offset="1" Color="#CCF4F7FC" />
+            </LinearGradientBrush>
+
+            <LinearGradientBrush x:Key="LiquidGlassDockBrush" StartPoint="0%,0%" EndPoint="0%,100%">
+                <GradientStop Offset="0" Color="#F0FFFFFF" />
+                <GradientStop Offset="1" Color="#E0F1F5FC" />
+            </LinearGradientBrush>
+
+            <LinearGradientBrush x:Key="LiquidGlassHighlightBorderBrush" StartPoint="0%,0%" EndPoint="0%,100%">
+                <GradientStop Offset="0" Color="#CCFFFFFF" />
+                <GradientStop Offset="0.5" Color="#55D8E0EF" />
+                <GradientStop Offset="1" Color="#33BFC9DB" />
+            </LinearGradientBrush>
+
+            <SolidColorBrush x:Key="LiquidGlassOverlayPillBrush" Color="#E0FFFFFF" />
+            <SolidColorBrush x:Key="LiquidGlassScrimBrush" Color="#66000000" />
+            <SolidColorBrush x:Key="LiquidGlassAccentTintBrush" Color="#240096FA" />
+        </ResourceDictionary>
+
+        <ResourceDictionary x:Key="Dark">
+            <LinearGradientBrush x:Key="MobileCanvasBackgroundBrush" StartPoint="0%,0%" EndPoint="0%,100%">
+                <GradientStop Offset="0" Color="#090B10" />
+                <GradientStop Offset="0.55" Color="#0E121B" />
+                <GradientStop Offset="1" Color="#111623" />
+            </LinearGradientBrush>
+
+            <SolidColorBrush x:Key="MobileSurfaceCardBrush" Color="#B8171C28" />
+            <SolidColorBrush x:Key="MobileSurfaceElevatedBrush" Color="#CC1E2434" />
+
+            <LinearGradientBrush x:Key="LiquidGlassSurfaceBrush" StartPoint="0%,0%" EndPoint="0%,100%">
+                <GradientStop Offset="0" Color="#CE232A3C" />
+                <GradientStop Offset="1" Color="#B8151A26" />
+            </LinearGradientBrush>
+
+            <LinearGradientBrush x:Key="LiquidGlassDockBrush" StartPoint="0%,0%" EndPoint="0%,100%">
+                <GradientStop Offset="0" Color="#E61E2436" />
+                <GradientStop Offset="1" Color="#D6121622" />
+            </LinearGradientBrush>
+
+            <LinearGradientBrush x:Key="LiquidGlassHighlightBorderBrush" StartPoint="0%,0%" EndPoint="0%,100%">
+                <GradientStop Offset="0" Color="#48FFFFFF" />
+                <GradientStop Offset="0.4" Color="#18FFFFFF" />
+                <GradientStop Offset="1" Color="#0CFFFFFF" />
+            </LinearGradientBrush>
+
+            <SolidColorBrush x:Key="LiquidGlassOverlayPillBrush" Color="#D8161B28" />
+            <SolidColorBrush x:Key="LiquidGlassScrimBrush" Color="#99000000" />
+            <SolidColorBrush x:Key="LiquidGlassAccentTintBrush" Color="#360096FA" />
+        </ResourceDictionary>
+    </ResourceDictionary.ThemeDictionaries>
+
+    <CornerRadius x:Key="GlassCardCornerRadius">20</CornerRadius>
+    <CornerRadius x:Key="GlassSheetCornerRadius">26</CornerRadius>
+    <CornerRadius x:Key="GlassDockCornerRadius">28</CornerRadius>
+    <CornerRadius x:Key="GlassPillCornerRadius">999</CornerRadius>
+    <CornerRadius x:Key="GlassThumbCornerRadius">14</CornerRadius>
+
+    <ControlTheme
+        x:Key="GlassIconButtonTheme"
+        BasedOn="{StaticResource DefaultButtonTheme}"
+        TargetType="{x:Type Button}">
+        <Setter Property="MinWidth" Value="44" />
+        <Setter Property="MinHeight" Value="44" />
+        <Setter Property="Padding" Value="10" />
+        <Setter Property="CornerRadius" Value="22" />
+        <Setter Property="HorizontalContentAlignment" Value="Center" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="Background" Value="{DynamicResource LiquidGlassSurfaceBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource LiquidGlassHighlightBorderBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="Foreground" Value="{DynamicResource TextFillColorPrimaryBrush}" />
+        <Setter Property="RenderTransformOrigin" Value="50%,50%" />
+        <Setter Property="Transitions">
+            <Transitions>
+                <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.18">
+                    <TransformOperationsTransition.Easing>
+                        <SplineEasing
+                            X1="0.22"
+                            X2="0.36"
+                            Y1="1"
+                            Y2="1" />
+                    </TransformOperationsTransition.Easing>
+                </TransformOperationsTransition>
+            </Transitions>
+        </Setter>
+
+        <Style Selector="^:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Opacity" Value="0.92" />
+        </Style>
+
+        <Style Selector="^:pressed">
+            <Setter Property="RenderTransform" Value="scale(0.92)" />
+        </Style>
+
+        <Style Selector="^:disabled">
+            <Setter Property="Opacity" Value="0.45" />
+        </Style>
+    </ControlTheme>
+
+    <ControlTheme
+        x:Key="GlassPillButtonTheme"
+        BasedOn="{StaticResource GlassIconButtonTheme}"
+        TargetType="{x:Type Button}">
+        <Setter Property="Padding" Value="16,10" />
+
+        <Style Selector="^:pressed">
+            <Setter Property="RenderTransform" Value="scale(0.96)" />
+        </Style>
+    </ControlTheme>
+
+    <ControlTheme
+        x:Key="GlassAccentPillButtonTheme"
+        BasedOn="{StaticResource DefaultButtonTheme}"
+        TargetType="{x:Type Button}">
+        <Setter Property="MinHeight" Value="44" />
+        <Setter Property="Padding" Value="18,10" />
+        <Setter Property="CornerRadius" Value="22" />
+        <Setter Property="HorizontalContentAlignment" Value="Center" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="Background" Value="{DynamicResource AccentFillColorDefaultBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource TextOnAccentFillColorPrimaryBrush}" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="RenderTransformOrigin" Value="50%,50%" />
+        <Setter Property="Transitions">
+            <Transitions>
+                <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.18">
+                    <TransformOperationsTransition.Easing>
+                        <SplineEasing
+                            X1="0.22"
+                            X2="0.36"
+                            Y1="1"
+                            Y2="1" />
+                    </TransformOperationsTransition.Easing>
+                </TransformOperationsTransition>
+            </Transitions>
+        </Setter>
+
+        <Style Selector="^:pressed">
+            <Setter Property="RenderTransform" Value="scale(0.95)" />
+        </Style>
+
+        <Style Selector="^:disabled">
+            <Setter Property="Opacity" Value="0.45" />
+        </Style>
+    </ControlTheme>
+
+    <ControlTheme
+        x:Key="GlassIconToggleButtonTheme"
+        BasedOn="{StaticResource DefaultToggleButtonTheme}"
+        TargetType="{x:Type ToggleButton}">
+        <Setter Property="MinWidth" Value="44" />
+        <Setter Property="MinHeight" Value="44" />
+        <Setter Property="Padding" Value="10" />
+        <Setter Property="CornerRadius" Value="22" />
+        <Setter Property="HorizontalContentAlignment" Value="Center" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="Background" Value="{DynamicResource LiquidGlassSurfaceBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource LiquidGlassHighlightBorderBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="Foreground" Value="{DynamicResource TextFillColorPrimaryBrush}" />
+        <Setter Property="RenderTransformOrigin" Value="50%,50%" />
+        <Setter Property="Transitions">
+            <Transitions>
+                <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.18">
+                    <TransformOperationsTransition.Easing>
+                        <SplineEasing
+                            X1="0.22"
+                            X2="0.36"
+                            Y1="1"
+                            Y2="1" />
+                    </TransformOperationsTransition.Easing>
+                </TransformOperationsTransition>
+            </Transitions>
+        </Setter>
+
+        <Style Selector="^:checked /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource LiquidGlassAccentTintBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource SystemAccentColor}" />
+        </Style>
+
+        <Style Selector="^:pressed">
+            <Setter Property="RenderTransform" Value="scale(0.92)" />
+        </Style>
+
+        <Style Selector="^:disabled">
+            <Setter Property="Opacity" Value="0.45" />
+        </Style>
+    </ControlTheme>
+</ResourceDictionary>

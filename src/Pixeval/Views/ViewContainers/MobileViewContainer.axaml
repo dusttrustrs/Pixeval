@@ -1,0 +1,463 @@
+<local:ViewContainerBase
+    x:Class="Pixeval.Views.ViewContainers.MobileViewContainer"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:appManagement="using:Pixeval.AppManagement"
+    xmlns:controls="using:Pixeval.Controls"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:fluent="using:FluentIcons.Avalonia"
+    xmlns:local="using:Pixeval.Views.ViewContainers"
+    xmlns:markup="using:FluentIcons.Avalonia.Markup"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:navigation="using:Pixeval.Models.Navigation"
+    xmlns:pixeval="using:Pixeval"
+    xmlns:utilities="using:Pixeval.Utilities"
+    xmlns:viewModels="using:Pixeval.ViewModels"
+    xmlns:views="using:Pixeval.Views"
+    x:DataType="{x:Type viewModels:TabViewContainerViewModel}"
+    x:Name="Root"
+    Background="{DynamicResource MobileCanvasBackgroundBrush}"
+    mc:Ignorable="d"
+    d:DesignHeight="844"
+    d:DesignWidth="390">
+    <local:ViewContainerBase.DataContext>
+        <viewModels:TabViewContainerViewModel />
+    </local:ViewContainerBase.DataContext>
+
+    <local:ViewContainerBase.Styles>
+        <Style Selector="Button.dock-tab">
+            <Setter Property="MinWidth" Value="58" />
+            <Setter Property="MinHeight" Value="48" />
+            <Setter Property="Padding" Value="10,6" />
+            <Setter Property="CornerRadius" Value="22" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="HorizontalContentAlignment" Value="Center" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+            <Setter Property="Foreground" Value="{DynamicResource TextFillColorSecondaryBrush}" />
+            <Setter Property="RenderTransformOrigin" Value="50%,50%" />
+            <Setter Property="Transitions">
+                <Transitions>
+                    <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.18">
+                        <TransformOperationsTransition.Easing>
+                            <SplineEasing
+                                X1="0.22"
+                                X2="0.36"
+                                Y1="1"
+                                Y2="1" />
+                        </TransformOperationsTransition.Easing>
+                    </TransformOperationsTransition>
+                </Transitions>
+            </Setter>
+        </Style>
+        <Style Selector="Button.dock-tab:pressed">
+            <Setter Property="RenderTransform" Value="scale(0.92)" />
+        </Style>
+        <Style Selector="Button.dock-tab.active">
+            <Setter Property="Background" Value="{DynamicResource LiquidGlassAccentTintBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource SystemAccentColor}" />
+        </Style>
+    </local:ViewContainerBase.Styles>
+
+    <Panel x:Name="RootPanel" Background="{DynamicResource MobileCanvasBackgroundBrush}">
+        <!--  登录中占位提示  -->
+        <StackPanel
+            Margin="24"
+            HorizontalAlignment="Center"
+            VerticalAlignment="Center"
+            IsVisible="{Binding !#Root.HasCurrentPage}"
+            Spacing="12">
+            <TextBlock
+                HorizontalAlignment="Center"
+                Text="{I18N {x:Static pixeval:MainPageResources+LoggingIn.Header}}"
+                Theme="{StaticResource SubtitleTextBlockStyle}" />
+            <ProgressBar
+                Width="180"
+                HorizontalAlignment="Center"
+                IsIndeterminate="True" />
+            <TextBlock
+                x:Name="LoggingInDescriptionTextBlock"
+                MaxWidth="360"
+                HorizontalAlignment="Center"
+                Foreground="{DynamicResource TextFillColorSecondaryBrush}"
+                IsVisible="False"
+                Text="{I18N {x:Static pixeval:MainPageResources+LoggingIn.Description}}"
+                TextAlignment="Center"
+                TextWrapping="Wrap" />
+        </StackPanel>
+
+        <!--  底层页面预览（仅在边缘侧滑返回时显示并执行视差过渡）  -->
+        <ContentPresenter
+            x:Name="UnderlayHost"
+            HorizontalContentAlignment="Stretch"
+            VerticalContentAlignment="Stretch"
+            IsHitTestVisible="False"
+            IsVisible="False" />
+
+        <Border
+            x:Name="UnderlayDimmer"
+            Background="#88000000"
+            IsHitTestVisible="False"
+            IsVisible="False"
+            Opacity="0" />
+
+        <!--  当前活动页面容器  -->
+        <DockPanel
+            x:Name="ActivePageContainer"
+            Background="{DynamicResource MobileCanvasBackgroundBrush}">
+
+            <!--  安全区顶部留白（当隐藏自定义顶栏时防止被状态栏/灵动岛遮挡，看图页除外）  -->
+            <Border
+                x:Name="RootSafeTopSpacer"
+                DockPanel.Dock="Top"
+                Height="{Binding #Root.RootSafeTopHeight}"
+                IsVisible="{Binding #Root.IsRootSafeSpacerVisible}" />
+
+            <!--  详情页顶部 Liquid Glass 导航栏  -->
+            <Border
+                x:Name="TopHeaderBorder"
+                Padding="12,8"
+                Background="{DynamicResource LiquidGlassDockBrush}"
+                BorderBrush="{DynamicResource LiquidGlassHighlightBorderBrush}"
+                BorderThickness="0,0,0,1"
+                DockPanel.Dock="Top"
+                IsVisible="{Binding #Root.IsTopHeaderVisible}">
+                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
+                    <Button
+                        Grid.Column="0"
+                        Width="44"
+                        Height="44"
+                        Click="BackButton_OnClick"
+                        Content="{markup:SymbolIcon ArrowLeft,
+                                                    FontSize=18}"
+                        Theme="{DynamicResource GlassIconButtonTheme}"
+                        ToolTip.Tip="{I18N {x:Static pixeval:MainPageResources+MobileNav.Back}}" />
+                    <TextBlock
+                        Grid.Column="1"
+                        VerticalAlignment="Center"
+                        FontSize="18"
+                        FontWeight="SemiBold"
+                        MaxLines="1"
+                        Text="{Binding #Root.CurrentPageTitle}"
+                        TextTrimming="CharacterEllipsis" />
+                </Grid>
+            </Border>
+
+            <ContentPresenter
+                x:Name="ActivePageHost"
+                HorizontalContentAlignment="Stretch"
+                VerticalContentAlignment="Stretch" />
+        </DockPanel>
+
+        <!--  用于自身带 Header 的 NavigationPage 根页面的左上角返回按钮  -->
+        <Button
+            x:Name="FloatingNavBackButton"
+            Width="44"
+            Height="44"
+            Margin="10,8,0,0"
+            HorizontalAlignment="Left"
+            VerticalAlignment="Top"
+            Click="BackButton_OnClick"
+            Content="{markup:SymbolIcon ArrowLeft,
+                                        FontSize=18}"
+            IsVisible="{Binding #Root.IsFloatingNavBackVisible}"
+            Theme="{DynamicResource GlassIconButtonTheme}"
+            ToolTip.Tip="{I18N {x:Static pixeval:MainPageResources+MobileNav.Back}}" />
+
+        <!--  底部悬浮 Liquid Glass 主导航栏  -->
+        <Border
+            x:Name="BottomDockBorder"
+            Margin="16,0,16,12"
+            Padding="8,6"
+            HorizontalAlignment="Center"
+            VerticalAlignment="Bottom"
+            Background="{DynamicResource LiquidGlassDockBrush}"
+            BorderBrush="{DynamicResource LiquidGlassHighlightBorderBrush}"
+            BorderThickness="1"
+            BoxShadow="0 12 32 0 #4D000000"
+            CornerRadius="28"
+            IsVisible="{Binding #Root.IsBottomDockVisible}">
+            <UniformGrid Columns="5" HorizontalAlignment="Stretch">
+                <Button
+                    x:Name="HomeTabButton"
+                    Classes="dock-tab"
+                    Click="PrimaryTabButton_OnClick"
+                    Tag="Home">
+                    <StackPanel Spacing="2">
+                        <fluent:SymbolIcon
+                            HorizontalAlignment="Center"
+                            FontSize="20"
+                            Symbol="Home" />
+                        <TextBlock
+                            FontSize="10"
+                            FontWeight="SemiBold"
+                            MaxLines="1"
+                            Text="{I18N {x:Static pixeval:MainPageResources+Tab.Home}}"
+                            TextAlignment="Center"
+                            TextTrimming="CharacterEllipsis" />
+                    </StackPanel>
+                </Button>
+                <Button
+                    x:Name="SearchTabButton"
+                    Classes="dock-tab"
+                    Click="PrimaryTabButton_OnClick"
+                    Tag="Search">
+                    <StackPanel Spacing="2">
+                        <fluent:SymbolIcon
+                            HorizontalAlignment="Center"
+                            FontSize="20"
+                            Symbol="SearchSparkle" />
+                        <TextBlock
+                            FontSize="10"
+                            FontWeight="SemiBold"
+                            MaxLines="1"
+                            Text="{I18N {x:Static pixeval:MainPageResources+Tab.Search}}"
+                            TextAlignment="Center"
+                            TextTrimming="CharacterEllipsis" />
+                    </StackPanel>
+                </Button>
+                <Button
+                    x:Name="BookmarksTabButton"
+                    Classes="dock-tab"
+                    Click="PrimaryTabButton_OnClick"
+                    Tag="WorkBookmarks">
+                    <StackPanel Spacing="2">
+                        <fluent:SymbolIcon
+                            HorizontalAlignment="Center"
+                            FontSize="20"
+                            Symbol="Library" />
+                        <TextBlock
+                            FontSize="10"
+                            FontWeight="SemiBold"
+                            MaxLines="1"
+                            Text="{I18N {x:Static pixeval:MainPageResources+Tab.WorkBookmarks}}"
+                            TextAlignment="Center"
+                            TextTrimming="CharacterEllipsis" />
+                    </StackPanel>
+                </Button>
+                <Button
+                    x:Name="DownloadTabButton"
+                    Classes="dock-tab"
+                    Click="PrimaryTabButton_OnClick"
+                    Tag="Download">
+                    <StackPanel Spacing="2">
+                        <fluent:SymbolIcon
+                            HorizontalAlignment="Center"
+                            FontSize="20"
+                            Symbol="ArrowSquareDown" />
+                        <TextBlock
+                            FontSize="10"
+                            FontWeight="SemiBold"
+                            MaxLines="1"
+                            Text="{I18N {x:Static pixeval:MainPageResources+Tab.Download}}"
+                            TextAlignment="Center"
+                            TextTrimming="CharacterEllipsis" />
+                    </StackPanel>
+                </Button>
+                <Button
+                    x:Name="MoreTabButton"
+                    Classes="dock-tab"
+                    Click="MoreDrawerButton_OnClick">
+                    <StackPanel Spacing="2">
+                        <fluent:SymbolIcon
+                            HorizontalAlignment="Center"
+                            FontSize="20"
+                            Symbol="Navigation" />
+                        <TextBlock
+                            FontSize="10"
+                            FontWeight="SemiBold"
+                            MaxLines="1"
+                            Text="{I18N {x:Static pixeval:MainPageResources+MobileNav.More}}"
+                            TextAlignment="Center"
+                            TextTrimming="CharacterEllipsis" />
+                    </StackPanel>
+                </Button>
+            </UniformGrid>
+        </Border>
+
+        <!--  边缘侧滑返回指示胶囊  -->
+        <Border
+            x:Name="SwipeBackIndicator"
+            Width="44"
+            Height="44"
+            Margin="12,0,0,0"
+            HorizontalAlignment="Left"
+            VerticalAlignment="Center"
+            Background="{DynamicResource LiquidGlassOverlayPillBrush}"
+            BorderBrush="{DynamicResource LiquidGlassHighlightBorderBrush}"
+            BorderThickness="1"
+            CornerRadius="22"
+            IsHitTestVisible="False"
+            IsVisible="False"
+            Opacity="0">
+            <fluent:SymbolIcon
+                HorizontalAlignment="Center"
+                VerticalAlignment="Center"
+                FontSize="18"
+                Symbol="ArrowLeft" />
+        </Border>
+
+        <!--  滑出式 Liquid Glass 导航抽屉  -->
+        <Grid x:Name="DrawerOverlay" IsVisible="{Binding #Root.IsDrawerOpen}">
+            <Border
+                Background="{DynamicResource LiquidGlassScrimBrush}"
+                PointerPressed="DrawerBackdrop_OnPointerPressed" />
+
+            <Border
+                x:Name="DrawerSheet"
+                Width="320"
+                MaxWidth="340"
+                Padding="16,20"
+                HorizontalAlignment="Right"
+                VerticalAlignment="Stretch"
+                Background="{DynamicResource LiquidGlassDockBrush}"
+                BorderBrush="{DynamicResource LiquidGlassHighlightBorderBrush}"
+                BorderThickness="1,0,0,0"
+                BoxShadow="-8 0 32 0 #66000000"
+                CornerRadius="28,0,0,28">
+                <DockPanel VerticalSpacing="16">
+                    <!--  用户资料卡片  -->
+                    <Border
+                        Padding="14"
+                        Background="{DynamicResource LiquidGlassSurfaceBrush}"
+                        BorderBrush="{DynamicResource LiquidGlassHighlightBorderBrush}"
+                        BorderThickness="1"
+                        CornerRadius="20"
+                        DockPanel.Dock="Top">
+                        <StackPanel Spacing="12">
+                            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
+                                <controls:AvatarImage
+                                    Grid.Column="0"
+                                    Width="52"
+                                    Height="52"
+                                    Source="{Binding Avatar}" />
+                                <StackPanel
+                                    Grid.Column="1"
+                                    VerticalAlignment="Center"
+                                    Spacing="2">
+                                    <TextBlock
+                                        FontSize="15"
+                                        FontWeight="SemiBold"
+                                        MaxLines="1"
+                                        Text="{Binding User.Name, FallbackValue={x:Static appManagement:AppInfo.AppIdentifier}}"
+                                        TextTrimming="CharacterEllipsis" />
+                                    <Button
+                                        MinHeight="30"
+                                        Padding="8,2"
+                                        HorizontalAlignment="Left"
+                                        Background="Transparent"
+                                        BorderThickness="0"
+                                        Click="{x:Static utilities:AvaloniaHelper.CopyTagToClipboard}"
+                                        Content="{Binding IdText, StringFormat='ID: {0}'}"
+                                        FontSize="12"
+                                        Foreground="{DynamicResource TextFillColorSecondaryBrush}"
+                                        IsEnabled="{Binding IsLoggedIn, Source={x:Static views:PixevalSettings.Instance}}"
+                                        Tag="{Binding IdText}" />
+                                </StackPanel>
+                                <Button
+                                    Grid.Column="2"
+                                    Width="44"
+                                    Height="44"
+                                    Click="CloseDrawerButton_OnClick"
+                                    Content="{markup:SymbolIcon Dismiss,
+                                                                FontSize=16}"
+                                    Theme="{DynamicResource GlassIconButtonTheme}" />
+                            </Grid>
+
+                            <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
+                                <Button
+                                    Grid.Column="0"
+                                    Click="OpenMyPage_OnClick"
+                                    IsEnabled="{Binding IsLoggedIn, Source={x:Static views:PixevalSettings.Instance}}"
+                                    Theme="{DynamicResource GlassPillButtonTheme}">
+                                    <TextBlock
+                                        FontSize="12"
+                                        MaxLines="1"
+                                        Text="{I18N {x:Static pixeval:MainPageResources+OpenMyPageItem.Text}}"
+                                        TextTrimming="CharacterEllipsis" />
+                                </Button>
+                                <Button
+                                    Grid.Column="1"
+                                    Click="SwitchAccount_OnClicked"
+                                    Theme="{DynamicResource GlassPillButtonTheme}">
+                                    <TextBlock
+                                        FontSize="12"
+                                        MaxLines="1"
+                                        Text="{I18N {x:Static pixeval:MainPageResources+SwitchAccountItem.Text}}"
+                                        TextTrimming="CharacterEllipsis" />
+                                </Button>
+                            </Grid>
+
+                            <Grid
+                                Margin="2,0"
+                                ColumnDefinitions="*,Auto"
+                                ColumnSpacing="8">
+                                <TextBlock
+                                    Grid.Column="0"
+                                    VerticalAlignment="Center"
+                                    FontSize="13"
+                                    Text="{I18N {x:Static pixeval:MainPageResources+AiShowItem.Text}}" />
+                                <ToggleSwitch
+                                    Grid.Column="1"
+                                    Command="{Binding ToggleAiShowCommand, Mode=OneTime}"
+                                    IsChecked="{Binding AiShowCache, Mode=OneWay}"
+                                    IsEnabled="{Binding IsLoggedIn, Source={x:Static views:PixevalSettings.Instance}}" />
+                            </Grid>
+                        </StackPanel>
+                    </Border>
+
+                    <!--  YAML 全量导航卡片网格  -->
+                    <ScrollViewer>
+                        <ItemsControl ItemsSource="{Binding #Root.DrawerNavigationItems}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <UniformGrid Columns="2" />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="{x:Type navigation:NavigationPageItem}">
+                                    <Button
+                                        MinHeight="68"
+                                        Margin="4"
+                                        Padding="10"
+                                        HorizontalAlignment="Stretch"
+                                        HorizontalContentAlignment="Stretch"
+                                        Background="{DynamicResource LiquidGlassSurfaceBrush}"
+                                        BorderBrush="{DynamicResource LiquidGlassHighlightBorderBrush}"
+                                        BorderThickness="1"
+                                        Classes="tactile-press"
+                                        Click="DrawerNavigationItem_OnClick"
+                                        CornerRadius="18"
+                                        Tag="{Binding}">
+                                        <Button.IsEnabled>
+                                            <MultiBinding Converter="{x:Static BoolConverters.Or}">
+                                                <Binding Path="!NeedLogin" />
+                                                <Binding Path="IsLoggedIn" Source="{x:Static views:PixevalSettings.Instance}" />
+                                            </MultiBinding>
+                                        </Button.IsEnabled>
+                                        <StackPanel
+                                            VerticalAlignment="Center"
+                                            Spacing="6">
+                                            <fluent:SymbolIcon
+                                                HorizontalAlignment="Center"
+                                                FontSize="22"
+                                                IconVariant="Color"
+                                                Symbol="{Binding Icon}" />
+                                            <TextBlock
+                                                FontSize="12"
+                                                FontWeight="SemiBold"
+                                                MaxLines="1"
+                                                Text="{Binding Header}"
+                                                TextAlignment="Center"
+                                                TextTrimming="CharacterEllipsis" />
+                                        </StackPanel>
+                                    </Button>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+                </DockPanel>
+            </Border>
+        </Grid>
+    </Panel>
+</local:ViewContainerBase>

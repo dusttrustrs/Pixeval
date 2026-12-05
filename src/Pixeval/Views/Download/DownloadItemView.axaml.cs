@@ -5,15 +5,20 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.ComponentModel;
+using System.IO;
 using System.Linq;
+using System.Threading.Tasks;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Selection;
 using Avalonia.Data.Converters;
 using Avalonia.Input;
 using Avalonia.Interactivity;
+using Avalonia.Platform.Storage;
 using Mako.Model;
+using Pixeval.AppManagement;
 using Pixeval.I18N;
+using Pixeval.Models.Download;
 using Pixeval.Models.Options;
 using Pixeval.Utilities;
 using Pixeval.ViewModels;
@@ -45,6 +50,16 @@ public partial class DownloadItemView : ContentPage, IDisposable
             view => view.DeleteLocalFiles,
             (view, value) => view.DeleteLocalFiles = value);
 
+    public static readonly DirectProperty<DownloadItemView, bool> IsExportingProperty =
+        AvaloniaProperty.RegisterDirect<DownloadItemView, bool>(
+            nameof(IsExporting),
+            view => view.IsExporting);
+
+    public static readonly DirectProperty<DownloadItemView, bool> CanExportSelectedProperty =
+        AvaloniaProperty.RegisterDirect<DownloadItemView, bool>(
+            nameof(CanExportSelected),
+            view => view.CanExportSelected);
+
     private INotifyPropertyChanged? _subscribedItemsSource;
 
     private bool _isDisposed;
@@ -54,7 +69,11 @@ public partial class DownloadItemView : ContentPage, IDisposable
     public int SelectedCount
     {
         get;
-        private set => SetAndRaise(SelectedCountProperty, ref field, value);
+        private set
+        {
+            if (SetAndRaise(SelectedCountProperty, ref field, value))
+                UpdateCanExportSelected();
+        }
     }
 
     public object? DownloadItemsSource
@@ -75,10 +94,29 @@ public partial class DownloadItemView : ContentPage, IDisposable
         set => SetAndRaise(DeleteLocalFilesProperty, ref field, value);
     }
 
+    public bool IsExporting
+    {
+        get;
+        private set
+        {
+            if (SetAndRaise(IsExportingProperty, ref field, value))
+                UpdateCanExportSelected();
+        }
+    }
+
+    public bool CanExportSelected
+    {
+        get;
+        private set => SetAndRaise(CanExportSelectedProperty, ref field, value);
+    }
+
     public static FuncValueConverter<int, string> SelectionCountLabelConverter { get; } = new(count =>
         count > 0
             ? I18NManager.GetResource(DownloadPageResources.CancelSelectionButtonFormatted, count)
             : I18NManager.GetResource(DownloadPageResources.CancelSelectionButtonDefaultLabel));
+
+    public static FuncValueConverter<int, string> SelectedCountBadgeConverter { get; } = new(count =>
+        I18NManager.GetResource(DownloadPageResources.SelectedCountFormatted, count));
 
     public DownloadItemView() => InitializeComponent();
 
@@ -137,6 +175,83 @@ public partial class DownloadItemView : ContentPage, IDisposable
         vm.CurrentOption = string.IsNullOrWhiteSpace(filterText)
             ? DownloadListOption.AllQueued
             : DownloadListOption.CustomSearch;
+    }
+
+    private async void ExportSelectedButton_OnClicked(object? sender, RoutedEventArgs e)
+    {
+        if (IsExporting || TopLevel.GetTopLevel(this) is not { ViewContainer: { } viewContainer } topLevel)
+            return;
+
+        var tasks = GetSelectedEntries()
+            .SelectMany(static entry => entry.DownloadItems)
+            .Select(static item => item.DownloadTask);
+        var files = DownloadExportHelper.CollectExportableFiles(tasks);
+        if (files.Count is 0)
+        {
+            viewContainer.ShowWarning(I18NManager.GetResource(DownloadPageResources.ExportSelectedNoFilesWarning));
+            return;
+        }
+
+        IsExporting = true;
+        try
+        {
+            var archiveFileName = $"Pixeval_Export_{DateTime.Now:yyyyMMdd_HHmmss}.zip";
+            if (PlatformShareHelper.IsNativeShareSupported)
+            {
+                var exportPath = Path.Combine(AppInfo.TempFolder, "Exports", archiveFileName);
+                var packed = await DownloadExportHelper.CreateZipArchiveAsync(files, exportPath);
+                if (packed is 0)
+                {
+                    viewContainer.ShowWarning(I18NManager.GetResource(DownloadPageResources.ExportSelectedNoFilesWarning));
+                    return;
+                }
+
+                if (await PlatformShareHelper.SharePathAsync(exportPath))
+                    viewContainer.ShowSuccess(
+                        I18NManager.GetResource(DownloadPageResources.ExportSelectedSuccessFormatted, packed));
+                else
+                    viewContainer.ShowError(I18NManager.GetResource(DownloadPageResources.ExportSelectedFailed));
+                return;
+            }
+
+            if (topLevel.StorageProvider is not { } storageProvider)
+                return;
+
+            var pickerFile = await storageProvider.SaveFilePickerAsync(new FilePickerSaveOptions
+            {
+                DefaultExtension = "zip",
+                SuggestedFileName = Path.GetFileNameWithoutExtension(archiveFileName),
+                FileTypeChoices =
+                [
+                    new("ZIP Archive")
+                    {
+                        Patterns = ["*.zip"],
+                        MimeTypes = ["application/zip"]
+                    }
+                ]
+            });
+
+            if (pickerFile is null)
+                return;
+
+            await using var stream = await pickerFile.OpenWriteAsync();
+            var desktopPacked = await DownloadExportHelper.CreateZipArchiveAsync(files, stream);
+            if (desktopPacked is 0)
+                viewContainer.ShowWarning(I18NManager.GetResource(DownloadPageResources.ExportSelectedNoFilesWarning));
+            else
+                viewContainer.ShowSuccess(
+                    I18NManager.GetResource(DownloadPageResources.ExportSelectedSuccessFormatted, desktopPacked));
+        }
+        catch (Exception ex)
+        {
+            viewContainer.ShowError(
+                I18NManager.GetResource(DownloadPageResources.ExportSelectedFailed),
+                ex.Message);
+        }
+        finally
+        {
+            IsExporting = false;
+        }
     }
 
     private void PauseAllButton_OnClicked(object? sender, RoutedEventArgs e) =>
@@ -202,6 +317,8 @@ public partial class DownloadItemView : ContentPage, IDisposable
     }
 
     private void CancelSelectButton_OnClicked(object? sender, RoutedEventArgs e) => UnselectAll();
+
+    private void UpdateCanExportSelected() => CanExportSelected = SelectedCount > 0 && !IsExporting;
 
     private void UpdateItemsSourceSubscription()
     {

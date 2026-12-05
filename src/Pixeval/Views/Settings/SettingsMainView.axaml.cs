@@ -64,8 +64,7 @@ public partial class SettingsMainView : ContentPage
             foreach (var settingsEntry in extensionGroup)
                 settingsEntry.ValueReset();
 
-        if (viewContainer is ViewContainers.TabViewContainer container)
-            container.ReloadNavigation();
+        viewContainer.ReloadNavigation();
     }
 
     private async void ReleaseNotesHyperlink_OnClicked(object? sender, RoutedEventArgs e)

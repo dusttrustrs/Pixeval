@@ -114,7 +114,7 @@ public class App : Application
 
     public override void OnFrameworkInitializationCompleted()
     {
-        var viewContainer = new TabViewContainer();
+        ViewContainerBase? viewContainer = null;
 
         switch (ApplicationLifetime)
         {
@@ -127,13 +127,15 @@ public class App : Application
                     await AppViewModel.DisposeAsync();
                 };
 
-                viewContainer.SetInterTabController(true);
+                var tabViewContainer = new TabViewContainer();
+                tabViewContainer.SetInterTabController(true);
+                viewContainer = tabViewContainer;
 #if PIXEVAL_MCP
                 _ = AppViewModel.AppServiceProvider.GetService<IPixevalMcpService>()?.StartAsync();
 #endif
 
                 // 这个窗口可能会被用户关闭，所以不设为desktop.MainWindow
-                new Window { Content = viewContainer }
+                new Window { Content = tabViewContainer }
                     .Init(
                         AppInfo.AppIdentifier,
                         AppInfo.IconApplicationUri,
@@ -145,12 +147,14 @@ public class App : Application
 
                 break;
             case ISingleViewApplicationLifetime singleViewPlatform:
-                viewContainer.SetInterTabController(false);
-                singleViewPlatform.MainView = viewContainer;
+                var mobileViewContainer = new MobileViewContainer();
+                singleViewPlatform.MainView = mobileViewContainer;
+                viewContainer = mobileViewContainer;
                 break;
         }
 
-        _ = LoginAsync(viewContainer);
+        if (viewContainer is not null)
+            _ = LoginAsync(viewContainer);
 
         base.OnFrameworkInitializationCompleted();
     }

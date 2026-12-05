@@ -25,15 +25,19 @@ namespace Pixeval
     if (templateDirectory is null)
         return "Template directory not found.";
     
-    var langFiles = templateDirectory.GetDirectories();
-    var defaultLang = langFiles.FirstOrDefault(t => t.Name.StartsWith("zh")) ?? langFiles.FirstOrDefault();
+    var langFiles = templateDirectory.GetDirectories()
+        .OrderBy(static d => d.Name, StringComparer.Ordinal)
+        .ToArray();
+    var defaultLang = langFiles.FirstOrDefault(t => string.Equals(t.Name, "zh-Hans", StringComparison.OrdinalIgnoreCase))
+        ?? langFiles.FirstOrDefault(t => t.Name.StartsWith("zh", StringComparison.OrdinalIgnoreCase))
+        ?? langFiles.FirstOrDefault();
 
     if (defaultLang is null)
         return "Language folder not found, please ensure there is at least one language folder in the template directory.";
 
     var markdownFiles = new List<string>();
     
-    foreach (var file in defaultLang.EnumerateFiles())
+    foreach (var file in defaultLang.EnumerateFiles().OrderBy(static f => f.Name, StringComparer.Ordinal))
     {
         var languages = new List<string>();
         var nameWithoutExtension = Path.GetFileNameWithoutExtension(file.Name);

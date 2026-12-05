@@ -17,95 +17,111 @@
     d:DesignHeight="450"
     d:DesignWidth="800">
     <DockPanel>
-        <DockPanel
-            Margin="8,0"
+        <Border
+            Margin="12,8,12,6"
+            Padding="10,4"
+            Background="{DynamicResource LiquidGlassSurfaceBrush}"
+            BorderBrush="{DynamicResource LiquidGlassHighlightBorderBrush}"
+            BorderThickness="1"
+            CornerRadius="22"
             DockPanel.Dock="Top"
-            IsVisible="{Binding !$parent[work:WorkContainer].IsCommandBarCollapsed, Mode=OneWay}"
-            LastChildFill="False">
-            <!--  Non-selection toolbar (right side)  -->
-            <CommandBar
-                x:Name="RightToolBar"
-                DefaultLabelPosition="Collapsed"
-                DockPanel.Dock="Right"
-                IsDynamicOverflowEnabled="True">
-                <CommandBarToggleButton
-                    x:Name="SelectionToggleButton"
-                    Icon="{markup:SymbolIcon Multiselect}"
-                    IsChecked="{Binding IsSelecting, Mode=TwoWay}"
-                    ToolTip.Tip="{I18N {x:Static local:WorkContainerResources+SelectionButton.Label}}" />
-                <CommandBar.SecondaryCommands>
-                    <CommandBarButton
-                        x:Name="RefreshButton"
-                        Click="RefreshButton_OnClick"
-                        Icon="{markup:SymbolIcon ArrowClockwise}"
-                        IsEnabled="{Binding $parent[work:WorkContainer].IsRefreshEnabled}"
-                        IsVisible="{Binding $parent[work:WorkContainer].IsRefreshEnabled}"
-                        Label="{I18N {x:Static local:WorkContainerResources+RefreshButton.Label}}" />
-                </CommandBar.SecondaryCommands>
-            </CommandBar>
-
-            <Panel DockPanel.Dock="Left">
-                <!--  Other toolbar (invisible when selecting)  -->
-                <StackPanel
-                    x:Name="ExtraCommandsBar"
-                    VerticalAlignment="Center"
-                    IsVisible="{Binding !IsSelecting}"
-                    Orientation="Horizontal"
-                    Spacing="5">
-                    <controls:SymbolComboBox
-                        x:Name="SortOptionComboBox"
-                        ItemsSource="{markup1:EnumResources x:TypeArguments=options:LocalSortOption}"
-                        SelectionChanged="SortOptionComboBox_OnSelectionChanged" />
-                    <work:WorkFilterAutoSuggestBox
-                        x:Name="WorkFilterAutoSuggestBox"
-                        Width="250"
-                        Analyze="AnalyzeFilter"
-                        SearchRequested="WorkFilterAutoSuggestBox_OnSearchRequested" />
-                </StackPanel>
-
-                <!--  Selection toolbar (visible when selecting)  -->
+            IsVisible="{Binding !$parent[work:WorkContainer].IsCommandBarCollapsed, Mode=OneWay}">
+            <DockPanel LastChildFill="True">
+                <!--  Non-selection toolbar (right side)  -->
                 <CommandBar
-                    x:Name="SelectionToolBar"
-                    DefaultLabelPosition="Right"
-                    IsDynamicOverflowEnabled="True"
-                    IsVisible="{Binding IsSelecting}">
-                    <CommandBarButton
-                        Click="SelectAllToggleButton_OnClicked"
-                        Icon="{markup:SymbolIcon SelectAllOn}"
-                        Label="{I18N {x:Static local:WorkContainerResources+SelectAllButton.Label}}" />
-                    <CommandBarButton
-                        Click="InvertSelectionButton_OnClicked"
-                        Icon="{markup:SymbolIcon CheckboxCheckedSync}"
-                        Label="{I18N {x:Static local:MiscResources.InvertSelection}}" />
-                    <CommandBarButton
-                        Click="CancelSelectionButton_OnClicked"
-                        Icon="{markup:SymbolIcon SelectAllOff}"
-                        IsEnabled="{Binding !!SelectedEntries.Count}"
-                        Label="{Binding SelectedEntries.Count, Converter={x:Static work:WorkContainer.CancelSelectionButtonConverter}}" />
-                    <CommandBarButton
-                        x:Name="AddAllToBookmarkButton"
-                        Command="{Binding #WorkView.SelectionMenu.BookmarkAllCommand}"
-                        ContextRequested="AddAllToBookmarkButton_OnRightClicked"
-                        Icon="{markup:SymbolIcon Heart}"
-                        IsEnabled="{Binding !!SelectedEntries.Count}"
-                        Label="{I18N {x:Static local:EntryItemResources.AddToBookmark}}" />
-                    <CommandBarButton
-                        Command="{Binding #WorkView.SelectionMenu.SaveCommand}"
-                        Icon="{markup:SymbolIcon Save}"
-                        IsEnabled="{Binding !!SelectedEntries.Count}"
-                        Label="{I18N {x:Static local:EntryItemResources.Save}}" />
-                    <CommandBarButton
-                        Command="{Binding #WorkView.SelectionMenu.OpenInBrowserCommand}"
-                        Icon="{markup:SymbolIcon GlobeArrowUp}"
-                        IsEnabled="{Binding !!SelectedEntries.Count}"
-                        Label="{I18N {x:Static local:EntryItemResources.OpenInWebBrowser}}" />
+                    x:Name="RightToolBar"
+                    DefaultLabelPosition="Collapsed"
+                    DockPanel.Dock="Right"
+                    IsDynamicOverflowEnabled="True">
+                    <CommandBarToggleButton
+                        x:Name="SelectionToggleButton"
+                        MinWidth="44"
+                        MinHeight="44"
+                        Icon="{markup:SymbolIcon Multiselect}"
+                        IsChecked="{Binding IsSelecting, Mode=TwoWay}"
+                        ToolTip.Tip="{I18N {x:Static local:WorkContainerResources+SelectionButton.Label}}" />
+                    <CommandBar.SecondaryCommands>
+                        <CommandBarButton
+                            x:Name="RefreshButton"
+                            Click="RefreshButton_OnClick"
+                            Icon="{markup:SymbolIcon ArrowClockwise}"
+                            IsEnabled="{Binding $parent[work:WorkContainer].IsRefreshEnabled}"
+                            IsVisible="{Binding $parent[work:WorkContainer].IsRefreshEnabled}"
+                            Label="{I18N {x:Static local:WorkContainerResources+RefreshButton.Label}}" />
+                    </CommandBar.SecondaryCommands>
                 </CommandBar>
-            </Panel>
-        </DockPanel>
 
-        <work:WorkView
-            x:Name="WorkView"
-            DataContextChanged="WorkView_OnDataContextChanged"
-            LayoutType="{x:Static views:PixevalSettings.LayoutType}" />
+                <ScrollViewer HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Disabled">
+                    <Panel>
+                        <!--  Other toolbar (invisible when selecting)  -->
+                        <StackPanel
+                            x:Name="ExtraCommandsBar"
+                            VerticalAlignment="Center"
+                            IsVisible="{Binding !IsSelecting}"
+                            Orientation="Horizontal"
+                            Spacing="8">
+                            <controls:SymbolComboBox
+                                x:Name="SortOptionComboBox"
+                                MinHeight="40"
+                                ItemsSource="{markup1:EnumResources x:TypeArguments=options:LocalSortOption}"
+                                SelectionChanged="SortOptionComboBox_OnSelectionChanged" />
+                            <work:WorkFilterAutoSuggestBox
+                                x:Name="WorkFilterAutoSuggestBox"
+                                Width="220"
+                                MinHeight="40"
+                                Analyze="AnalyzeFilter"
+                                SearchRequested="WorkFilterAutoSuggestBox_OnSearchRequested" />
+                        </StackPanel>
+
+                        <!--  Selection toolbar (visible when selecting)  -->
+                        <CommandBar
+                            x:Name="SelectionToolBar"
+                            DefaultLabelPosition="Right"
+                            IsDynamicOverflowEnabled="False"
+                            IsVisible="{Binding IsSelecting}">
+                            <CommandBarButton
+                                Click="SelectAllToggleButton_OnClicked"
+                                Icon="{markup:SymbolIcon SelectAllOn}"
+                                Label="{I18N {x:Static local:WorkContainerResources+SelectAllButton.Label}}" />
+                            <CommandBarButton
+                                Click="InvertSelectionButton_OnClicked"
+                                Icon="{markup:SymbolIcon CheckboxCheckedSync}"
+                                Label="{I18N {x:Static local:MiscResources.InvertSelection}}" />
+                            <CommandBarButton
+                                Click="CancelSelectionButton_OnClicked"
+                                Icon="{markup:SymbolIcon SelectAllOff}"
+                                IsEnabled="{Binding !!SelectedEntries.Count}"
+                                Label="{Binding SelectedEntries.Count, Converter={x:Static work:WorkContainer.CancelSelectionButtonConverter}}" />
+                            <CommandBarButton
+                                x:Name="AddAllToBookmarkButton"
+                                Command="{Binding #WorkView.SelectionMenu.BookmarkAllCommand}"
+                                ContextRequested="AddAllToBookmarkButton_OnRightClicked"
+                                Icon="{markup:SymbolIcon Heart}"
+                                IsEnabled="{Binding !!SelectedEntries.Count}"
+                                Label="{I18N {x:Static local:EntryItemResources.AddToBookmark}}" />
+                            <CommandBarButton
+                                Command="{Binding #WorkView.SelectionMenu.SaveCommand}"
+                                Icon="{markup:SymbolIcon Save}"
+                                IsEnabled="{Binding !!SelectedEntries.Count}"
+                                Label="{I18N {x:Static local:EntryItemResources.Save}}" />
+                            <CommandBarButton
+                                Command="{Binding #WorkView.SelectionMenu.OpenInBrowserCommand}"
+                                Icon="{markup:SymbolIcon GlobeArrowUp}"
+                                IsEnabled="{Binding !!SelectedEntries.Count}"
+                                Label="{I18N {x:Static local:EntryItemResources.OpenInWebBrowser}}" />
+                        </CommandBar>
+                    </Panel>
+                </ScrollViewer>
+            </DockPanel>
+        </Border>
+
+        <controls:PullToRefreshContainer
+            IsPullEnabled="{Binding $parent[work:WorkContainer].IsRefreshEnabled}"
+            RefreshRequested="RefreshButton_OnClick">
+            <work:WorkView
+                x:Name="WorkView"
+                DataContextChanged="WorkView_OnDataContextChanged"
+                LayoutType="{x:Static views:PixevalSettings.LayoutType}" />
+        </controls:PullToRefreshContainer>
     </DockPanel>
 </UserControl>
