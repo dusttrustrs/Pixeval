@@ -4,6 +4,7 @@
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
+using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using System.Threading.Tasks;
 using Avalonia;
@@ -318,7 +319,8 @@ public partial class MobileViewContainer : ViewContainerBase
         }
     }
 
-    private void SelectPrimaryTab(Type tabPageType)
+    private void SelectPrimaryTab(
+        [DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicParameterlessConstructor)] Type tabPageType)
     {
         IsDrawerOpen = false;
         _activeRootTabType = tabPageType;
@@ -572,23 +574,24 @@ public partial class MobileViewContainer : ViewContainerBase
 
     private void DrawerNavigationItem_OnClick(object? sender, RoutedEventArgs e)
     {
-        if (sender is not Control { Tag: NavigationPageItem { PageType: { } type } })
+        if (sender is not Control { Tag: NavigationPageItem item }
+            || !NavigationPageRegistry.TryGetPage(item.PageKey, out var def))
             return;
 
         PlatformHapticsHelper.SelectionChanged?.Invoke();
         IsDrawerOpen = false;
         UpdateDockActiveStates();
 
-        if (IsPrimaryTabType(type))
+        if (IsPrimaryTabType(def.PageType))
         {
-            SelectPrimaryTab(type);
+            SelectPrimaryTab(def.PageType);
             return;
         }
 
-        if (ActivePage?.GetType() == type)
+        if (ActivePage?.GetType() == def.PageType)
             return;
 
-        NavigateTo((Page) Activator.CreateInstance(type)!);
+        NavigateTo((Page) Activator.CreateInstance(def.PageType)!);
     }
 
     private void BackButton_OnClick(object? sender, RoutedEventArgs e)

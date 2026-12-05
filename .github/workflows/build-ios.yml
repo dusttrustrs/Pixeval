@@ -38,20 +38,17 @@ jobs:
         run: |
           dotnet publish src/Pixeval.Extensions.Downloaders.Aria2/Pixeval.Extensions.Downloaders.Aria2.csproj \
             -c Release \
-            -f net11.0-ios \
+            -f net11.0 \
             -r ios-arm64 \
             -p:BuildNativeIosPlugin=true \
             -p:PublishAot=true \
+            -p:PublishAotUsingRuntimePack=true \
             -p:NativeLib=Shared \
-            -p:EnableCodeSigning=false \
-            -p:_RequireCodeSigning=false \
-            -p:CodesignKey="" \
-            -p:CodesignProvision="" \
             -o plugin-output
 
       - name: Verify and Package iOS Plugin
         run: |
-          DYLIB_PATH=$(find plugin-output src/Pixeval.Extensions.Downloaders.Aria2/bin -type f \( -name "*.dylib" -o -path "*.framework/Pixeval.Extensions.Downloaders.Aria2" \) 2>/dev/null | head -n 1 || true)
+          DYLIB_PATH=$(find plugin-output src/Pixeval.Extensions.Downloaders.Aria2/bin -type f ! -path "*.dSYM/*" \( -name "*.dylib" -o -path "*.framework/Pixeval.Extensions.Downloaders.Aria2" \) 2>/dev/null | head -n 1 || true)
           if [ -z "$DYLIB_PATH" ]; then
             echo "Error: Failed to locate compiled .dylib for Pixeval.Extensions.Downloaders.Aria2"
             find plugin-output src/Pixeval.Extensions.Downloaders.Aria2/bin -maxdepth 6 || true

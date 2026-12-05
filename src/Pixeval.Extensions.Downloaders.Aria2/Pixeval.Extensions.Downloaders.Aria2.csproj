@@ -2,12 +2,11 @@
 
 	<PropertyGroup>
 		<BuildNativeIosPlugin Condition="'$(BuildNativeIosPlugin)' == ''">false</BuildNativeIosPlugin>
-		<TargetFramework Condition="'$(BuildNativeIosPlugin)' == 'true'">net11.0-ios</TargetFramework>
-		<TargetFramework Condition="'$(BuildNativeIosPlugin)' != 'true'">net11.0</TargetFramework>
-		<SupportedOSPlatformVersion Condition="'$(BuildNativeIosPlugin)' == 'true'">15.0</SupportedOSPlatformVersion>
+		<TargetFramework>net11.0</TargetFramework>
 		<PublishAot Condition="'$(BuildNativeIosPlugin)' == 'true'">true</PublishAot>
+		<PublishAotUsingRuntimePack Condition="'$(BuildNativeIosPlugin)' == 'true'">true</PublishAotUsingRuntimePack>
 		<NativeLib Condition="'$(BuildNativeIosPlugin)' == 'true'">Shared</NativeLib>
-		<EnableRuntimeAsync Condition="'$(BuildNativeIosPlugin)' == 'true'">false</EnableRuntimeAsync>
+		<AppleMinOSVersion Condition="'$(BuildNativeIosPlugin)' == 'true'">15.0</AppleMinOSVersion>
 		<Nullable>enable</Nullable>
 		<AllowUnsafeBlocks>true</AllowUnsafeBlocks>
 		<IsAotCompatible>true</IsAotCompatible>
