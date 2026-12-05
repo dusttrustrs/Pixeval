@@ -7,6 +7,7 @@ using System.Net;
 using System.Text.RegularExpressions;
 using AutoSettingsPage.Avalonia;
 using AutoSettingsPage.Models;
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Data.Converters;
 using Avalonia.Media;
@@ -34,6 +35,16 @@ public static partial class PixevalConverters
     public static readonly FuncValueConverter<int, int> PlusOne = new(i => i + 1);
 
     public static readonly FuncValueConverter<int, string> IntToString = new(value => value.ToString());
+
+    public static readonly FuncValueConverter<string?, double> CommandBarButtonWidth = new(static label =>
+        string.IsNullOrWhiteSpace(label) ? 42 : double.NaN);
+
+    public static readonly FuncValueConverter<Rect, Geometry> TopLeftCornerClip = new(static bounds =>
+    {
+        var radius = double.Min(8, double.Min(bounds.Width, bounds.Height));
+        // ClipToBounds trims the other rounded corners off the extended rectangle.
+        return new RectangleGeometry(new Rect(0, 0, bounds.Width + radius, bounds.Height + radius), radius, radius);
+    });
 
     public static readonly FuncValueConverter<bool, IconVariant> BoolToIconVariant = new(value => value ? IconVariant.Color : IconVariant.Regular);
 
@@ -68,7 +79,8 @@ public static partial class PixevalConverters
 
     public static readonly StringFormatConverter StringFormatConverter = StringFormatConverter.Instance;
 
-    public static readonly FuncValueConverter<IReadOnlyCollection<IImageFrame>, string?> ImagePickClosestConverter = new(value => value?.PickClosest(50, 50)?.ImageUri.OriginalString);
+    public static readonly FuncValueConverter<IReadOnlyCollection<FileSource>, string?> ImagePickClosestConverter =
+        new(value => value?.PickClosest(50, 50)?.Uri.OriginalString);
 
     public static readonly FuncValueConverter<string?, string?> HtmlToPlainText = new(value =>
         value is null

@@ -27,6 +27,17 @@ public abstract partial class WorkEntryViewModel<T> : ThumbnailEntryViewModel<T>
 
     public bool CanBlockAuthor => !IsBlocked && Entry is WorkBase;
 
+    public bool IsAuthorFollowed => Entry is WorkBase { User.IsFollowed: true };
+
+    void IWorkViewModel.SetAuthorFollowed(bool isFollowed)
+    {
+        if (Entry is not WorkBase { User: { } author })
+            return;
+
+        author.IsFollowed = isFollowed;
+        OnPropertyChanged(nameof(IsAuthorFollowed));
+    }
+
     public SimpleSeries? Series => Entry is WorkBase work ? work.Series : null;
 
     public bool HasSeries => Series is not null;
@@ -41,7 +52,7 @@ public abstract partial class WorkEntryViewModel<T> : ThumbnailEntryViewModel<T>
 
     public DateTimeOffset CreateDate => Entry.CreateDate;
 
-    public override string? ThumbnailUrl => Entry.Thumbnails.PickClosestHeight(300)?.ImageUri.OriginalString;
+    public override string? ThumbnailUrl => Entry.Thumbnails.PickClosestHeight(300)?.Uri.OriginalString;
 
     protected bool CanManageWatchLater => !IsBlocked
                                           && GetHistoryPersistHelper() is not null
