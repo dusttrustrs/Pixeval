@@ -126,8 +126,17 @@ public static class AvaloniaHelper
     public static EventHandler<RoutedEventArgs>? LaunchUriTagInWebBrowser { get; }
         = (sender, e) =>
         {
-            if (sender is not Control { Tag: { } parameter } s
-                || TopLevel.GetTopLevel(s) is not { Launcher: { } launcher })
+            if (sender is not Control { Tag: { } parameter } s)
+                return;
+            if (parameter is string localPath
+                && PlatformShareHelper.IsNativeShareSupported
+                && (File.Exists(localPath) || Directory.Exists(localPath)))
+            {
+                _ = PlatformShareHelper.SharePathAsync(localPath);
+                return;
+            }
+
+            if (TopLevel.GetTopLevel(s) is not { Launcher: { } launcher })
                 return;
             if (parameter is not Uri uri)
                 if (parameter is not string str || !Uri.TryCreate(str, UriKind.RelativeOrAbsolute, out uri!))
@@ -138,10 +147,15 @@ public static class AvaloniaHelper
     public static EventHandler<RoutedEventArgs>? LaunchFileTagInWebBrowser { get; }
         = (sender, e) =>
         {
-            if (sender is not Control { Tag: { } parameter } s
-                || TopLevel.GetTopLevel(s) is not { Launcher: { } launcher })
+            if (sender is not Control { Tag: string str } s)
                 return;
-            if (parameter is not string str)
+            if (PlatformShareHelper.IsNativeShareSupported && (File.Exists(str) || Directory.Exists(str)))
+            {
+                _ = PlatformShareHelper.SharePathAsync(str);
+                return;
+            }
+
+            if (TopLevel.GetTopLevel(s) is not { Launcher: { } launcher })
                 return;
             if (new FileInfo(str) is { Exists: true } file)
                 _ = launcher.LaunchFileInfoAsync(file);

@@ -4,8 +4,8 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:controls="using:Pixeval.Controls"
     xmlns:entry="using:Pixeval.Views.Entry"
-    xmlns:markup="using:FluentIcons.Avalonia.Markup"
     xmlns:local="using:Pixeval.Views.Download"
+    xmlns:markup="using:FluentIcons.Avalonia.Markup"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     xmlns:pixeval="using:Pixeval"
     xmlns:viewModels="using:Pixeval.ViewModels"
@@ -14,8 +14,46 @@
     Header="{I18N {x:Static pixeval:DownloadPageResources+SubscriptionDownloadsButton.Label}}"
     mc:Ignorable="d">
     <DockPanel>
+        <DockPanel
+            Margin="16,10,16,4"
+            DockPanel.Dock="Top"
+            LastChildFill="False">
+            <Button
+                DockPanel.Dock="Right"
+                Width="44"
+                Height="44"
+                Content="{markup:SymbolIcon MoreHorizontal,
+                                            FontSize=18}"
+                Theme="{DynamicResource GlassIconButtonTheme}"
+                ToolTip.Tip="{I18N {x:Static pixeval:DownloadPageResources+MoreMenuButton.ToolTip}}">
+                <Button.Flyout>
+                    <MenuFlyout Placement="BottomEdgeAlignedRight">
+                        <MenuItem
+                            Click="SelectAllButton_OnClicked"
+                            Header="{I18N {x:Static pixeval:DownloadPageResources+SelectAllButton.Label}}"
+                            Icon="{markup:SymbolIcon SelectAllOn}" />
+                        <MenuItem
+                            Click="CancelSelectionButton_OnClicked"
+                            Header="{I18N {x:Static pixeval:DownloadPageResources.CancelSelectionButtonDefaultLabel}}"
+                            Icon="{markup:SymbolIcon SelectAllOff}"
+                            IsEnabled="{Binding !!#Root.SelectedFolderCount}" />
+                        <Separator />
+                        <MenuItem
+                            Click="ExportSelectedButton_OnClicked"
+                            Header="{I18N {x:Static pixeval:DownloadPageResources+ExportSelectedButton.Label}}"
+                            Icon="{markup:SymbolIcon FolderZip}" />
+                    </MenuFlyout>
+                </Button.Flyout>
+            </Button>
+        </DockPanel>
+
         <entry:EntryView HasNoItem="{Binding #Root.HasNoFolder}">
-            <ListBox ItemsSource="{Binding View}">
+            <ListBox
+                x:Name="FolderListBox"
+                Padding="0,4,0,96"
+                ItemsSource="{Binding View}"
+                SelectionChanged="FolderListBox_OnSelectionChanged"
+                SelectionMode="Single">
                 <ListBox.Styles>
                     <Style Selector="ListBoxItem">
                         <Setter Property="Padding" Value="0" />
@@ -27,36 +65,36 @@
                             <local:DownloadFolder.ContextMenu>
                                 <ContextMenu DataContext="{Binding}">
                                     <MenuItem
+                                        Click="ResumeAll_OnClicked"
                                         Header="{I18N {x:Static pixeval:DownloadPageResources+ResumeButton.Label}}"
                                         Icon="{markup:SymbolIcon Play}"
-                                        Tag="{Binding}"
-                                        Click="ResumeAll_OnClicked" />
+                                        Tag="{Binding}" />
                                     <MenuItem
+                                        Click="PauseAll_OnClicked"
                                         Header="{I18N {x:Static pixeval:DownloadPageResources+PauseButton.Label}}"
                                         Icon="{markup:SymbolIcon Pause}"
-                                        Tag="{Binding}"
-                                        Click="PauseAll_OnClicked" />
+                                        Tag="{Binding}" />
                                     <MenuItem
+                                        Click="CancelAll_OnClicked"
                                         Header="{I18N {x:Static pixeval:DownloadPageResources+StopButton.Label}}"
                                         Icon="{markup:SymbolIcon Stop}"
-                                        Tag="{Binding}"
-                                        Click="CancelAll_OnClicked" />
+                                        Tag="{Binding}" />
                                     <MenuItem
+                                        Click="ResetAll_OnClicked"
                                         Header="{I18N {x:Static pixeval:DownloadPageResources+ResetButton.Label}}"
                                         Icon="{markup:SymbolIcon ArrowRepeatAll}"
-                                        Tag="{Binding}"
-                                        Click="ResetAll_OnClicked" />
+                                        Tag="{Binding}" />
                                     <Separator />
                                     <MenuItem
+                                        Click="SyncSubscription_OnClicked"
                                         Header="{I18N {x:Static pixeval:DownloadPageResources+SyncSubscriptionButton.Label}}"
                                         Icon="{markup:SymbolIcon ArrowSync}"
-                                        Tag="{Binding}"
-                                        Click="SyncSubscription_OnClicked" />
+                                        Tag="{Binding}" />
                                     <MenuItem
+                                        Click="RemoveSubscription_OnClicked"
                                         Header="{I18N {x:Static pixeval:WorkSubscriptionsSettingsExpanderResources+RemoveSubscriptionButton.Label}}"
                                         Icon="{markup:SymbolIcon AlertOff}"
-                                        Tag="{Binding}"
-                                        Click="RemoveSubscription_OnClicked" />
+                                        Tag="{Binding}" />
                                 </ContextMenu>
                             </local:DownloadFolder.ContextMenu>
                         </local:DownloadFolder>

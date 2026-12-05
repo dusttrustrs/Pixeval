@@ -51,16 +51,21 @@
                 Icon="{markup:SymbolIcon Alert}"
                 Label="{I18N {x:Static pixeval:ExtensionsPageResources+UninstallOutdatedExtensionsButton.Label}}" />
         </CommandBar>
-        <ScrollViewer Margin="20,4,20,20">
+        <ScrollViewer Margin="16,8,16,96">
             <ItemsControl ItemsSource="{Binding $parent[views:ExtensionsPage].Models}">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <StackPanel Spacing="10" />
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
                 <ItemsControl.ItemTemplate>
                     <DataTemplate x:DataType="{x:Type extensions:ExtensionsHostModel}">
                         <controls:SettingsCard
-                            Padding="16,8"
+                            Padding="16,10"
                             Description="{Binding Description}"
                             HeaderIcon="{Binding Icon}">
                             <controls:SettingsCard.Header>
-                                <Grid ColumnDefinitions="200,Auto" ColumnSpacing="10">
+                                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
                                     <HyperlinkButton
                                         Grid.Column="0"
                                         Padding="0"
@@ -70,6 +75,7 @@
                                         NavigateUri="{Binding Link}" />
                                     <TextBlock
                                         Grid.Column="1"
+                                        VerticalAlignment="Center"
                                         Foreground="{DynamicResource SystemControlForegroundBaseMediumBrush}"
                                         Text="{Binding Author}" />
                                 </Grid>
@@ -106,6 +112,7 @@
                                         <CommandBarButton
                                             Click="UninstallHostOnClick"
                                             Icon="{Binding UninstallCommandIcon, Converter={x:Static converters:PixevalConverters.SymbolIconConverter}}"
+                                            IsVisible="{Binding CanUninstall}"
                                             Label="{Binding UninstallCommandLabel}" />
                                     </CommandBar.SecondaryCommands>
                                 </CommandBar>

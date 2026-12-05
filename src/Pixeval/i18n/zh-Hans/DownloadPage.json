@@ -37,5 +37,15 @@
   },
   "DeleteLocalFiles": {
     "Content": "同时删除本地文件"
-  }
+  },
+  "MoreMenuButton": {
+    "ToolTip": "更多"
+  },
+  "ExportSelectedButton": {
+    "Label": "打包导出图片"
+  },
+  "ExportSelectedNoFilesWarning": "所选项目中没有可导出的本地文件",
+  "ExportSelectedSuccessFormatted": "已成功打包导出 {0} 个文件",
+  "ExportSelectedFailed": "打包导出失败",
+  "SelectedCountFormatted": "已选 {0} 项"
 }

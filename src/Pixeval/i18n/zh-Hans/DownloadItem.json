@@ -26,5 +26,8 @@
   },
   "ResetItem": {
     "Label": "重新下载"
+  },
+  "CopyImagePathItem": {
+    "Label": "复制图片路径"
   }
 }

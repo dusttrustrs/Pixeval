@@ -161,7 +161,9 @@
         </DockPanel>
 
         <ToggleButton
-            Margin="14"
+            Width="44"
+            Height="44"
+            Margin="12"
             HorizontalAlignment="Right"
             VerticalAlignment="Bottom"
             Content="{markup1:SymbolIconEx Symbol={markup1:EitherBinding {Binding #InfoPaneRoot.IsLocked},
@@ -170,12 +172,12 @@
                                                                          x:TypeArguments=common:Symbol}}"
             IsChecked="{Binding #InfoPaneRoot.IsLocked, Mode=TwoWay}"
             IsVisible="{Binding #InfoPaneRoot.IsDocked, Converter={x:Static BoolConverters.Not}}"
-            Theme="{StaticResource TransparentButtonStyle}"
+            Theme="{DynamicResource GlassIconToggleButtonTheme}"
             ToolTip.Tip="{I18N {x:Static pixeval:EntryViewerPageResources.Pin}}" />
         <Button
-            Width="32"
-            Height="32"
-            Margin="14"
+            Width="44"
+            Height="44"
+            Margin="12"
             HorizontalAlignment="Right"
             VerticalAlignment="Top"
             Click="ChevronButtonClicked"
@@ -183,7 +185,7 @@
                                                                          ChevronUp,
                                                                          ChevronDown,
                                                                          x:TypeArguments=common:Symbol}}"
-            Theme="{StaticResource TransparentButtonStyle}"
+            Theme="{DynamicResource GlassIconButtonTheme}"
             ToolTip.Tip="{I18N {x:Static pixeval:EntryViewerPageResources.InfoAndComments}}" />
     </Grid>
 </UserControl>

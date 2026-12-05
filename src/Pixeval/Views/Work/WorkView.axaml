@@ -23,6 +23,7 @@
         IsLoadingMore="{Binding #WorkListBox.(controls:IncrementalLoadingBehavior.IsLoadingMore)}">
         <local:WorkListBox
             x:Name="WorkListBox"
+            Padding="10,4,10,88"
             controls:IncrementalLoadingBehavior.IsEnabled="True"
             controls:IncrementalLoadingBehavior.Threshold="200"
             AutoScrollToSelectedItem="False"
@@ -105,9 +106,9 @@
                     <ItemsPanelTemplate>
                         <controls:VirtualizingWrapPanel
                             ItemHeight="{x:Static views:PixevalSettings.IllustrationLinedFlowItemHeight}"
-                            ItemSpacing="5"
+                            ItemSpacing="10"
                             ItemsAlignment="Stretch"
-                            LineSpacing="5" />
+                            LineSpacing="10" />
                     </ItemsPanelTemplate>
                 </Setter.Value>
             </Setter>
@@ -116,7 +117,7 @@
             <Setter Property="ItemsPanel">
                 <Setter.Value>
                     <ItemsPanelTemplate>
-                        <controls:VirtualizingStackPanel Orientation="Vertical" Spacing="5" />
+                        <controls:VirtualizingStackPanel Orientation="Vertical" Spacing="10" />
                     </ItemsPanelTemplate>
                 </Setter.Value>
             </Setter>
@@ -127,10 +128,10 @@
                     <ItemsPanelTemplate>
                         <controls:VirtualizingAdaptiveGrid
                             ItemSize="{x:Static views:PixevalSettings.IllustrationGridItemSize}"
-                            ItemSpacing="5"
+                            ItemSpacing="10"
                             ItemsAlignment="Stretch"
                             LineSize="{x:Static views:PixevalSettings.IllustrationGridLineSize}"
-                            LineSpacing="5" />
+                            LineSpacing="10" />
                     </ItemsPanelTemplate>
                 </Setter.Value>
             </Setter>
@@ -141,10 +142,10 @@
                     <ItemsPanelTemplate>
                         <controls:VirtualizingAdaptiveGrid
                             ItemSize="350"
-                            ItemSpacing="5"
+                            ItemSpacing="10"
                             ItemsAlignment="Stretch"
                             LineSize="200"
-                            LineSpacing="5" />
+                            LineSpacing="10" />
                     </ItemsPanelTemplate>
                 </Setter.Value>
             </Setter>
@@ -154,9 +155,9 @@
                 <Setter.Value>
                     <ItemsPanelTemplate>
                         <controls:VirtualizingMasonryPanel
-                            ColumnSpacing="5"
+                            ColumnSpacing="10"
                             ColumnWidth="{x:Static views:PixevalSettings.IllustrationMasonryColumnWidth}"
-                            RowSpacing="5" />
+                            RowSpacing="10" />
                     </ItemsPanelTemplate>
                 </Setter.Value>
             </Setter>

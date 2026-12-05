@@ -1,4 +1,4 @@
-﻿<views:IconContentPage
+<views:IconContentPage
     x:Class="Pixeval.Views.Search.SearchPage"
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
@@ -17,16 +17,17 @@
     xmlns:viewModels="using:Pixeval.ViewModels"
     xmlns:views="using:Pixeval.Views"
     x:DataType="{x:Type viewModels:SearchPageViewModel}"
+    Background="Transparent"
     DataContext="{x:Static viewModels:SearchPageViewModel.Instance}"
     mc:Ignorable="d"
-    d:DesignHeight="450"
-    d:DesignWidth="800">
+    d:DesignHeight="700"
+    d:DesignWidth="420">
     <views:IconContentPage.Resources>
         <DataTemplate x:DataType="search:SearchCompletionItem" x:Key="SearchCompletionTemplate">
-            <StackPanel Margin="12,6" Spacing="1">
+            <StackPanel Margin="12,8" Spacing="2">
                 <TextBlock FontWeight="SemiBold" Text="{Binding Text}" />
                 <TextBlock
-                    FontSize="11"
+                    FontSize="12"
                     Foreground="{DynamicResource TextFillColorSecondaryBrush}"
                     IsVisible="{Binding Description, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
                     Text="{Binding Description}"
@@ -37,16 +38,23 @@
 
     <ScrollViewer>
         <DockPanel
-            Margin="20"
-            HorizontalSpacing="5"
-            VerticalSpacing="5">
+            Margin="16,12,16,104"
+            HorizontalSpacing="8"
+            VerticalSpacing="16">
             <Expander
                 x:Name="AdvancedExpander"
                 HorizontalAlignment="Stretch"
+                Background="{DynamicResource LiquidGlassSurfaceBrush}"
+                BorderBrush="{DynamicResource LiquidGlassHighlightBorderBrush}"
+                BorderThickness="1"
+                CornerRadius="22"
                 DockPanel.Dock="Top">
                 <Expander.Header>
                     <AutoCompleteBox
                         x:Name="SearchAutoCompleteBox"
+                        MinHeight="48"
+                        Margin="0,4"
+                        CornerRadius="24"
                         FilterMode="None"
                         IsEnabled="{Binding !IsImageSearch}"
                         IsTextCompletionEnabled="False"
@@ -59,7 +67,13 @@
                         Text="{Binding SearchText, Mode=TwoWay}"
                         TextChanged="SearchAutoCompleteBox_OnTextChanged">
                         <AutoCompleteBox.InnerRightContent>
-                            <Button Click="SearchButton_OnClick" Content="{markup:SymbolIcon Search, FontSize=16}" />
+                            <Button
+                                Width="44"
+                                Height="44"
+                                Click="SearchButton_OnClick"
+                                Content="{markup:SymbolIcon Search,
+                                                            FontSize=18}"
+                                Theme="{DynamicResource GlassIconButtonTheme}" />
                         </AutoCompleteBox.InnerRightContent>
                     </AutoCompleteBox>
                 </Expander.Header>
@@ -73,23 +87,31 @@
                     <search:EHentaiSearchOptionsPage DataContext="{Binding EHentaiForm}" />
                 </TabbedPage>
             </Expander>
+
             <ScrollViewer
-                MaxHeight="200"
+                MaxHeight="180"
                 DockPanel.Dock="Top"
                 IsVisible="{Binding !IsImageSearch}">
                 <ItemsControl ItemsSource="{Binding SearchTags}">
                     <ItemsControl.ItemsPanel>
                         <ItemsPanelTemplate>
-                            <WrapPanel ItemSpacing="5" LineSpacing="5" />
+                            <WrapPanel ItemSpacing="8" LineSpacing="8" />
                         </ItemsPanelTemplate>
                     </ItemsControl.ItemsPanel>
                     <ItemsControl.DataTemplates>
                         <DataTemplate DataType="{x:Type x:String}">
-                            <Button Click="PinnedTagButton_OnClick">
+                            <Button
+                                MinHeight="38"
+                                Padding="14,6"
+                                Click="PinnedTagButton_OnClick"
+                                Theme="{DynamicResource GlassPillButtonTheme}">
                                 <Button.Content>
-                                    <StackPanel Orientation="Horizontal" Spacing="5">
-                                        <TextBlock Text="{Binding}" />
-                                        <fluent:SymbolIcon Symbol="Pin" />
+                                    <StackPanel Orientation="Horizontal" Spacing="6">
+                                        <TextBlock VerticalAlignment="Center" Text="{Binding}" />
+                                        <fluent:SymbolIcon
+                                            VerticalAlignment="Center"
+                                            FontSize="14"
+                                            Symbol="Pin" />
                                     </StackPanel>
                                 </Button.Content>
                                 <Button.ContextMenu>
@@ -107,11 +129,17 @@
                             </Button>
                         </DataTemplate>
                         <DataTemplate DataType="{x:Type database:SearchHistoryEntry}">
-                            <Button Click="SearchHistoryButton_OnClick">
+                            <Button
+                                MinHeight="38"
+                                Padding="14,6"
+                                Click="SearchHistoryButton_OnClick"
+                                Theme="{DynamicResource GlassPillButtonTheme}">
                                 <Button.Content>
-                                    <StackPanel Orientation="Horizontal" Spacing="5">
-                                        <TextBlock Text="{Binding Value}" />
+                                    <StackPanel Orientation="Horizontal" Spacing="6">
+                                        <TextBlock VerticalAlignment="Center" Text="{Binding Value}" />
                                         <TextBlock
+                                            VerticalAlignment="Center"
+                                            FontSize="12"
                                             Foreground="{DynamicResource TextFillColorSecondaryBrush}"
                                             IsVisible="{Binding TranslatedName, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
                                             Text="{Binding TranslatedName}" />
@@ -139,8 +167,9 @@
                     </ItemsControl.DataTemplates>
                 </ItemsControl>
             </ScrollViewer>
-            <DockPanel IsVisible="{Binding IsPixiv}" VerticalSpacing="5">
-                <DockPanel DockPanel.Dock="Top" HorizontalSpacing="10">
+
+            <DockPanel IsVisible="{Binding IsPixiv}" VerticalSpacing="12">
+                <DockPanel DockPanel.Dock="Top" HorizontalSpacing="12">
                     <TextBlock
                         VerticalAlignment="Center"
                         Text="{I18N {x:Static pixeval:SearchResources+TrendingHeaderTextBlock.Text}}"
@@ -160,37 +189,56 @@
                     <ItemsControl.ItemsPanel>
                         <ItemsPanelTemplate>
                             <controls:AdaptiveGrid
-                                ItemSize="200"
-                                ItemSpacing="5"
-                                LineSize="200"
-                                LineSpacing="5" />
+                                ItemSize="165"
+                                ItemSpacing="12"
+                                LineSize="190"
+                                LineSpacing="12" />
                         </ItemsPanelTemplate>
                     </ItemsControl.ItemsPanel>
                     <ItemsControl.ItemTemplate>
                         <DataTemplate DataType="{x:Type model:TrendingTag}">
                             <Button
+                                Padding="0"
                                 HorizontalAlignment="Stretch"
                                 VerticalAlignment="Stretch"
-                                Click="TrendingTagButton_OnClick">
+                                Background="Transparent"
+                                BorderBrush="{DynamicResource LiquidGlassHighlightBorderBrush}"
+                                BorderThickness="1"
+                                Classes="tactile-press"
+                                Click="TrendingTagButton_OnClick"
+                                CornerRadius="18"
+                                Theme="{StaticResource RoundedButtonStyle}">
                                 <Button.Content>
-                                    <DockPanel VerticalSpacing="5">
-                                        <TextBlock
-                                            HorizontalAlignment="Center"
-                                            DockPanel.Dock="Top"
-                                            MaxLines="2"
-                                            Text="{Binding Tag}"
-                                            TextWrapping="WrapWithOverflow" />
-                                        <TextBlock
-                                            HorizontalAlignment="Center"
-                                            DockPanel.Dock="Top"
-                                            Foreground="{DynamicResource TextFillColorSecondaryBrush}"
-                                            MaxLines="2"
-                                            Text="{Binding TranslatedName}"
-                                            TextWrapping="WrapWithOverflow" />
-                                        <Border ClipToBounds="True" CornerRadius="{StaticResource ControlCornerRadius}">
+                                    <Border ClipToBounds="True" CornerRadius="18">
+                                        <Panel>
                                             <Image controls:Source.Cache="{Binding Illustration.ThumbnailUrls.Medium}" Stretch="UniformToFill" />
-                                        </Border>
-                                    </DockPanel>
+                                            <Border VerticalAlignment="Bottom" Padding="10,20,10,10">
+                                                <Border.Background>
+                                                    <LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%">
+                                                        <GradientStop Offset="0" Color="#00000000" />
+                                                        <GradientStop Offset="0.45" Color="#88080A10" />
+                                                        <GradientStop Offset="1" Color="#E6080A10" />
+                                                    </LinearGradientBrush>
+                                                </Border.Background>
+                                                <StackPanel Spacing="2">
+                                                    <TextBlock
+                                                        FontSize="13"
+                                                        FontWeight="SemiBold"
+                                                        Foreground="#FFFFFFFF"
+                                                        MaxLines="1"
+                                                        Text="{Binding Tag}"
+                                                        TextTrimming="CharacterEllipsis" />
+                                                    <TextBlock
+                                                        FontSize="11"
+                                                        Foreground="#CCFFFFFF"
+                                                        IsVisible="{Binding TranslatedName, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+                                                        MaxLines="1"
+                                                        Text="{Binding TranslatedName}"
+                                                        TextTrimming="CharacterEllipsis" />
+                                                </StackPanel>
+                                            </Border>
+                                        </Panel>
+                                    </Border>
                                 </Button.Content>
                             </Button>
                         </DataTemplate>

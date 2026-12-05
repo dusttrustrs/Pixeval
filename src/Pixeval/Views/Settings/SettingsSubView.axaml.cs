@@ -3,8 +3,10 @@
 
 using AutoSettingsPage.Models;
 using Avalonia.Controls;
+using Avalonia.Interactivity;
 using FluentIcons.Avalonia;
 using FluentIcons.Common;
+using Pixeval.AppManagement;
 
 namespace Pixeval.Views.Settings;
 
@@ -22,5 +24,12 @@ public partial class SettingsSubView : ContentPage
         };
         Header = group.Header;
         ItemsControl.ItemsSource = group;
+    }
+
+    /// <inheritdoc />
+    protected override void OnUnloaded(RoutedEventArgs e)
+    {
+        base.OnUnloaded(e);
+        AppInfo.SaveSettings();
     }
 }

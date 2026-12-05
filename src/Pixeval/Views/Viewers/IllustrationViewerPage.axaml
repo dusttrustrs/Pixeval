@@ -4,6 +4,7 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:common="using:FluentIcons.Common"
     xmlns:controls="using:Pixeval.Controls"
+    xmlns:converters="using:Pixeval.Views.Converters"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:fluent="using:FluentIcons.Avalonia"
     xmlns:local="using:Pixeval.Views.Viewers"
@@ -17,10 +18,11 @@
     xmlns:views="using:Pixeval.Views"
     x:DataType="{x:Type viewers:IllustrationViewerPageViewModel}"
     x:Name="Root"
+    Background="#050608"
     Header="{Binding CurrentIllustration.Entry.Title, FallbackValue={x:Null}}"
     mc:Ignorable="d"
-    d:DesignHeight="450"
-    d:DesignWidth="800">
+    d:DesignHeight="800"
+    d:DesignWidth="420">
     <ContentPage.Icon>
         <Panel
             Width="16"
@@ -38,10 +40,10 @@
         <ResourceDictionary>
             <ResourceDictionary.ThemeDictionaries>
                 <ResourceDictionary x:Key="Light">
-                    <SolidColorBrush x:Key="FloatingPaneBackgroundBrush">#DDFFFFFF</SolidColorBrush>
+                    <SolidColorBrush x:Key="FloatingPaneBackgroundBrush">#E0FFFFFF</SolidColorBrush>
                 </ResourceDictionary>
                 <ResourceDictionary x:Key="Dark">
-                    <SolidColorBrush x:Key="FloatingPaneBackgroundBrush">#DD1E1E1E</SolidColorBrush>
+                    <SolidColorBrush x:Key="FloatingPaneBackgroundBrush">#E6181D2B</SolidColorBrush>
                 </ResourceDictionary>
             </ResourceDictionary.ThemeDictionaries>
         </ResourceDictionary>
@@ -50,8 +52,8 @@
     <ContentPage.Styles>
         <Style Selector="controls|FloatingPaneView#EntryViewerFloatingPaneView">
             <Setter Property="DockedPaneSize" Value="360" />
-            <Setter Property="FloatingPaneMargin" Value="16" />
-            <Setter Property="FloatingPaneWidth" Value="360" />
+            <Setter Property="FloatingPaneMargin" Value="12" />
+            <Setter Property="FloatingPaneWidth" Value="340" />
             <Setter Property="PaneVerticalAlignment" Value="Top" />
             <Setter Property="Transitions">
                 <Transitions>
@@ -64,8 +66,10 @@
             </Setter>
 
             <Style Selector="^ Border#FloatingPaneBorder">
-                <Setter Property="Background" Value="{DynamicResource FloatingPaneBackgroundBrush}" />
-                <Setter Property="CornerRadius" Value="4" />
+                <Setter Property="Background" Value="{DynamicResource LiquidGlassDockBrush}" />
+                <Setter Property="BorderBrush" Value="{DynamicResource LiquidGlassHighlightBorderBrush}" />
+                <Setter Property="BorderThickness" Value="1" />
+                <Setter Property="CornerRadius" Value="24" />
                 <Setter Property="HorizontalAlignment" Value="Stretch" />
                 <Setter Property="VerticalAlignment" Value="Stretch" />
             </Style>
@@ -75,7 +79,7 @@
 
                 <Style Selector="^ Border#FloatingPaneBorder">
                     <Setter Property="Background" Value="{DynamicResource ViewerDockedPaneBackgroundBrush}" />
-                    <Setter Property="CornerRadius" Value="0" />
+                    <Setter Property="CornerRadius" Value="24,24,0,0" />
                 </Style>
             </Style>
         </Style>
@@ -116,7 +120,7 @@
             </Style>
         </Style>
 
-        <Style Selector="Border#FloatingToolbarPane">
+        <Style Selector="Border#FloatingToolbarPane, Border#FloatingTopBar">
             <Setter Property="Opacity" Value="0" />
             <Setter Property="Transitions">
                 <Transitions>
@@ -125,15 +129,19 @@
             </Setter>
         </Style>
 
-        <Style Selector="Border#FloatingToolbarPane.proximity">
-            <Setter Property="Opacity" Value="0.5" />
+        <Style Selector="Border#FloatingToolbarPane.proximity, Border#FloatingTopBar.proximity">
+            <Setter Property="Opacity" Value="0.6" />
         </Style>
 
-        <Style Selector="Border#FloatingToolbarPane.close-proximity">
+        <Style Selector="Border#FloatingToolbarPane.close-proximity, Border#FloatingTopBar.close-proximity">
             <Setter Property="Opacity" Value="1" />
         </Style>
 
-        <Style Selector="Border#FloatingToolbarPane.temporary-visible">
+        <Style Selector="Border#FloatingToolbarPane.temporary-visible, Border#FloatingTopBar.temporary-visible">
+            <Setter Property="Opacity" Value="1" />
+        </Style>
+
+        <Style Selector="Border#FloatingToolbarPane.touch-visible, Border#FloatingTopBar.touch-visible">
             <Setter Property="Opacity" Value="1" />
         </Style>
     </ContentPage.Styles>
@@ -164,9 +172,8 @@
                 </Border>
             </controls:FloatingPaneView.Pane>
             <Panel>
-                <Panel Background="Transparent">
+                <Panel x:Name="ViewerCanvasPanel" Background="Transparent">
                     <!--  图片查看器  -->
-
                     <local:ImageViewerWrapper
                         x:Name="I"
                         HorizontalAlignment="Stretch"
@@ -208,16 +215,110 @@
                         </controls:PageButton.IsVisible>
                     </controls:PageButton>
 
+                    <!--  顶部悬浮 Liquid Glass 操作条  -->
+                    <Border
+                        x:Name="FloatingTopBar"
+                        Margin="16,12"
+                        Padding="8,6"
+                        HorizontalAlignment="Stretch"
+                        VerticalAlignment="Top"
+                        controls:FloatingPane.IsEnabled="True"
+                        Background="{DynamicResource LiquidGlassDockBrush}"
+                        BorderBrush="{DynamicResource LiquidGlassHighlightBorderBrush}"
+                        BorderThickness="1"
+                        BoxShadow="0 8 24 0 #40000000"
+                        CornerRadius="28">
+                        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
+                            <Button
+                                Grid.Column="0"
+                                Width="44"
+                                Height="44"
+                                Click="BackButton_OnClick"
+                                Content="{markup:SymbolIcon ArrowLeft,
+                                                            FontSize=18}"
+                                Theme="{DynamicResource GlassIconButtonTheme}"
+                                ToolTip.Tip="{I18N {x:Static pixeval:MainPageResources+MobileNav.Back}}" />
+
+                            <StackPanel
+                                Grid.Column="1"
+                                VerticalAlignment="Center"
+                                Spacing="1">
+                                <TextBlock
+                                    FontSize="14"
+                                    FontWeight="SemiBold"
+                                    MaxLines="1"
+                                    Text="{Binding CurrentIllustration.Entry.Title, FallbackValue={x:Null}}"
+                                    TextTrimming="CharacterEllipsis" />
+                                <TextBlock
+                                    FontSize="11"
+                                    Foreground="{DynamicResource TextFillColorSecondaryBrush}"
+                                    IsVisible="{Binding !!PageCount}">
+                                    <Run Text="{Binding CurrentPageIndex, Mode=OneWay, Converter={x:Static converters:PixevalConverters.PlusOne}}" />
+                                    <Run Text="/" />
+                                    <Run Text="{Binding PageCount}" />
+                                </TextBlock>
+                            </StackPanel>
+
+                            <StackPanel
+                                Grid.Column="2"
+                                Orientation="Horizontal"
+                                Spacing="6">
+                                <ToggleButton
+                                    Width="44"
+                                    Height="44"
+                                    Content="{markup:SymbolIcon Info,
+                                                                FontSize=18}"
+                                    IsChecked="{Binding #EntryViewerFloatingPaneView.IsDocked, Mode=TwoWay}"
+                                    Theme="{DynamicResource GlassIconToggleButtonTheme}"
+                                    ToolTip.Tip="{I18N {x:Static pixeval:EntryViewerPageResources.InfoAndComments}}" />
+                                <Button
+                                    Width="44"
+                                    Height="44"
+                                    Command="{Binding CurrentIllustration.BookmarkCommand, FallbackValue={x:Null}}"
+                                    CommandParameter="{Binding $self, Mode=OneTime}"
+                                    Content="{markup1:SymbolIconEx Heart,
+                                                                   FontSize=18,
+                                                                   IconVariant={Binding CurrentIllustration.IsBookmarkedDisplay,
+                                                                                        FallbackValue=Regular,
+                                                                                        Converter={x:Static converters:PixevalConverters.StateToIconVariant}}}"
+                                    IsVisible="{Binding CurrentIllustration.IsBookmarkSupported, FallbackValue={x:False}}"
+                                    Theme="{DynamicResource GlassIconButtonTheme}"
+                                    ToolTip.Tip="{I18N {x:Static pixeval:EntryItemResources.AddToBookmark}}" />
+                                <Button
+                                    Width="44"
+                                    Height="44"
+                                    Command="{Binding CurrentIllustration.SaveCommand, FallbackValue={x:Null}}"
+                                    CommandParameter="{Binding $self, Mode=OneTime}"
+                                    Content="{markup:SymbolIcon Save,
+                                                                FontSize=18}"
+                                    Theme="{DynamicResource GlassIconButtonTheme}"
+                                    ToolTip.Tip="{I18N {x:Static pixeval:EntryItemResources.Save}}" />
+                                <Button
+                                    Width="44"
+                                    Height="44"
+                                    Click="ShareCurrentImage_OnClick"
+                                    Content="{markup:SymbolIcon ShareIos,
+                                                                FontSize=18}"
+                                    Theme="{DynamicResource GlassIconButtonTheme}"
+                                    ToolTip.Tip="{I18N {x:Static pixeval:MainPageResources+MobileNav.Share}}" />
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+
+                    <!--  底部悬浮 Liquid Glass 控制胶囊  -->
                     <Border
                         x:Name="FloatingToolbarPane"
-                        Margin="32"
-                        Padding="10"
+                        Margin="16,0,16,20"
+                        Padding="12,10"
                         HorizontalAlignment="Center"
                         VerticalAlignment="Bottom"
                         controls:FloatingPane.IsEnabled="True"
-                        Background="{DynamicResource SystemAltMediumHighColor}"
+                        Background="{DynamicResource LiquidGlassDockBrush}"
+                        BorderBrush="{DynamicResource LiquidGlassHighlightBorderBrush}"
+                        BorderThickness="1"
+                        BoxShadow="0 10 28 0 #48000000"
                         ClipToBounds="False"
-                        CornerRadius="20"
+                        CornerRadius="26"
                         IsVisible="{Binding CurrentImage, Converter={x:Static ObjectConverters.IsNotNull}}">
                         <StackPanel Spacing="8">
                             <controls:PagePreviewSlider
@@ -231,199 +332,201 @@
                                             MaxWidth="100"
                                             MaxHeight="96"
                                             ClipToBounds="True"
-                                            CornerRadius="{StaticResource ControlCornerRadius}">
+                                            CornerRadius="10">
                                             <Image Source="{Binding ThumbnailSource}" Stretch="Uniform" />
                                         </Border>
                                     </DataTemplate>
                                 </controls:PagePreviewSlider.ItemTemplate>
                             </controls:PagePreviewSlider>
 
-                            <CommandBar
-                                x:Name="ZoomPane"
-                                HorizontalAlignment="Stretch"
-                                VerticalAlignment="Top"
-                                BorderBrush="Transparent"
-                                BorderThickness="0"
-                                Classes="floating-command-bar"
-                                CornerRadius="0"
-                                Theme="{StaticResource FloatingCommandBarTheme}">
-                                <CommandBar.PrimaryCommands>
-                                    <CommandBarToggleButton
-                                        Command="{Binding CurrentImage.CurrentPage.PlayPauseCommand, FallbackValue={x:Null}}"
-                                        Icon="{markup1:SymbolIconEx Symbol={markup1:EitherBinding {Binding CurrentImage.CurrentPage.IsPlaying, FallbackValue={x:False}},
-                                                                                                  Pause,
-                                                                                                  Play,
-                                                                                                  x:TypeArguments=common:Symbol}}"
-                                        IsChecked="{Binding CurrentImage.CurrentPage.IsPlaying, Mode=TwoWay, FallbackValue={x:False}}"
-                                        IsEnabled="{Binding CurrentImage.CurrentPage.LoadSuccessfully, FallbackValue={x:False}}"
-                                        Label="{I18N {x:Static pixeval:MiscResources.Play}}">
-                                        <CommandBarToggleButton.IsVisible>
-                                            <MultiBinding Converter="{x:Static BoolConverters.And}">
-                                                <Binding FallbackValue="False" Path="CurrentImage.CurrentPage.IsAnimated" />
-                                                <Binding Mode="OneTime" Path="#I.IsSwipeMode" />
-                                            </MultiBinding>
-                                        </CommandBarToggleButton.IsVisible>
-                                    </CommandBarToggleButton>
-                                    <CommandBarButton
-                                        Command="{Binding CurrentImage.CurrentPage.RotateCounterclockwiseCommand, FallbackValue={x:Null}}"
-                                        Icon="{markup:SymbolIcon ArrowRotateCounterclockwise}"
-                                        IsVisible="{Binding #I.IsSwipeMode, Mode=OneTime}"
-                                        Label="{I18N {x:Static pixeval:EntryViewerPageResources.RotateCounterclockwise}}" />
-                                    <CommandBarToggleButton
-                                        Command="{Binding CurrentImage.CurrentPage.MirrorCommand, FallbackValue={x:Null}}"
-                                        Icon="{markup:SymbolIcon FlipHorizontal}"
-                                        IsChecked="{Binding CurrentImage.CurrentPage.IsMirrored, Mode=TwoWay, FallbackValue={x:False}}"
-                                        IsVisible="{Binding #I.IsSwipeMode, Mode=OneTime}"
-                                        Label="{I18N {x:Static pixeval:EntryViewerPageResources.Mirror}}" />
-                                    <CommandBarButton
-                                        Command="{Binding CurrentImage.CurrentPage.RotateClockwiseCommand, FallbackValue={x:Null}}"
-                                        Icon="{markup:SymbolIcon ArrowRotateClockwise}"
-                                        IsVisible="{Binding #I.IsSwipeMode, Mode=OneTime}"
-                                        Label="{I18N {x:Static pixeval:EntryViewerPageResources.RotateClockwise}}" />
-                                    <CommandBarSeparator x:Name="SwipeTransformSeparator" IsVisible="{Binding #I.IsSwipeMode, Mode=OneTime}" />
-                                    <CommandBarButton
-                                        Command="{Binding CurrentImage.CurrentPage.ZoomOutCommand, FallbackValue={x:Null}}"
-                                        Icon="{markup:SymbolIcon ZoomOut}"
-                                        IsVisible="{Binding #I.IsSwipeMode, Mode=OneTime}"
-                                        Label="{I18N {x:Static pixeval:EntryViewerPageResources.ZoomOut}}" />
-                                    <CommandBarButton
-                                        Command="{Binding #I.ImageViewer.ZoomOutCommand}"
-                                        Icon="{markup:SymbolIcon ZoomOut}"
-                                        IsVisible="{Binding #I.IsSwipeMode, Converter={x:Static BoolConverters.Not}, Mode=OneTime}"
-                                        Label="{I18N {x:Static pixeval:EntryViewerPageResources.ZoomOut}}" />
-                                    <controls:CommandBarElementContainer IsVisible="{Binding #I.IsSwipeMode, Mode=OneTime}">
-                                        <TextBlock Text="{Binding CurrentImage.CurrentPage.ZoomFactor, StringFormat={}{0:P0}, FallbackValue=100%}" />
-                                    </controls:CommandBarElementContainer>
-                                    <controls:CommandBarElementContainer>
-                                        <controls:CommandBarElementContainer.IsVisible>
-                                            <Binding
-                                                Converter="{x:Static BoolConverters.Not}"
-                                                Mode="OneTime"
-                                                Path="#I.IsSwipeMode" />
-                                        </controls:CommandBarElementContainer.IsVisible>
-                                        <TextBlock Text="{Binding #I.ImageViewer.ZoomFactor, StringFormat={}{0:P0}}" />
-                                    </controls:CommandBarElementContainer>
-                                    <CommandBarButton
-                                        Command="{Binding CurrentImage.CurrentPage.ZoomInCommand, FallbackValue={x:Null}}"
-                                        Icon="{markup:SymbolIcon ZoomIn}"
-                                        IsVisible="{Binding #I.IsSwipeMode, Mode=OneTime}"
-                                        Label="{I18N {x:Static pixeval:EntryViewerPageResources.ZoomIn}}" />
-                                    <CommandBarButton
-                                        Command="{Binding #I.ImageViewer.ZoomInCommand}"
-                                        Icon="{markup:SymbolIcon ZoomIn}"
-                                        IsVisible="{Binding #I.IsSwipeMode, Converter={x:Static BoolConverters.Not}, Mode=OneTime}"
-                                        Label="{I18N {x:Static pixeval:EntryViewerPageResources.ZoomIn}}" />
-                                    <CommandBarButton
-                                        Command="{Binding CurrentImage.CurrentPage.ZoomToOriginalCommand, FallbackValue={x:Null}}"
-                                        Icon="{markup:SymbolIcon RatioOneToOne}"
-                                        IsVisible="{Binding #I.IsSwipeMode, Mode=OneTime}"
-                                        Label="{I18N {x:Static pixeval:EntryViewerPageResources.ZoomToOriginal}}" />
-                                    <CommandBarButton
-                                        Command="{Binding #I.ImageViewer.ZoomToOriginalCommand}"
-                                        Icon="{markup:SymbolIcon RatioOneToOne}"
-                                        IsVisible="{Binding #I.IsSwipeMode, Converter={x:Static BoolConverters.Not}, Mode=OneTime}"
-                                        Label="{I18N {x:Static pixeval:EntryViewerPageResources.ZoomToOriginal}}" />
-                                    <CommandBarButton
-                                        Command="{Binding #I.SwipeImageViewer.CurrentPage.ZoomToFitCommand, FallbackValue={x:Null}}"
-                                        Icon="{markup:SymbolIcon PageFit}"
-                                        IsVisible="{Binding #I.IsSwipeMode, Mode=OneTime}"
-                                        Label="{I18N {x:Static pixeval:EntryViewerPageResources.ZoomToFit}}" />
-                                    <CommandBarSeparator />
-                                    <CommandBarToggleButton
-                                        Icon="{markup:SymbolIcon SlidePlay}"
-                                        IsChecked="{Binding IsAutoPlaying}"
-                                        Label="{I18N {x:Static pixeval:EntryViewerPageResources.AutoPlay}}">
-                                        <CommandBarToggleButton.ContextMenu>
-                                            <ContextMenu Opened="AutoPlayMenuFlyout_OnOpened">
-                                                <MenuItem
-                                                    x:Name="AutoPlayInterval1SecondMenuItem"
-                                                    Click="AutoPlayIntervalMenuItem_OnClick"
-                                                    GroupName="AutoPlayInterval"
-                                                    Header="{I18N {x:Static pixeval:EntryViewerPageResources+AutoPlayInterval.Seconds1}}"
-                                                    Tag="{markup1:Int32 1}"
-                                                    ToggleType="Radio" />
-                                                <MenuItem
-                                                    x:Name="AutoPlayInterval3SecondsMenuItem"
-                                                    Click="AutoPlayIntervalMenuItem_OnClick"
-                                                    GroupName="AutoPlayInterval"
-                                                    Header="{I18N {x:Static pixeval:EntryViewerPageResources+AutoPlayInterval.Seconds3}}"
-                                                    Tag="{markup1:Int32 3}"
-                                                    ToggleType="Radio" />
-                                                <MenuItem
-                                                    x:Name="AutoPlayInterval5SecondsMenuItem"
-                                                    Click="AutoPlayIntervalMenuItem_OnClick"
-                                                    GroupName="AutoPlayInterval"
-                                                    Header="{I18N {x:Static pixeval:EntryViewerPageResources+AutoPlayInterval.Seconds5}}"
-                                                    Tag="{markup1:Int32 5}"
-                                                    ToggleType="Radio" />
-                                                <MenuItem
-                                                    x:Name="AutoPlayInterval10SecondsMenuItem"
-                                                    Click="AutoPlayIntervalMenuItem_OnClick"
-                                                    GroupName="AutoPlayInterval"
-                                                    Header="{I18N {x:Static pixeval:EntryViewerPageResources+AutoPlayInterval.Seconds10}}"
-                                                    Tag="{markup1:Int32 10}"
-                                                    ToggleType="Radio" />
-                                                <MenuItem
-                                                    x:Name="AutoPlayInterval15SecondsMenuItem"
-                                                    Click="AutoPlayIntervalMenuItem_OnClick"
-                                                    GroupName="AutoPlayInterval"
-                                                    Header="{I18N {x:Static pixeval:EntryViewerPageResources+AutoPlayInterval.Seconds15}}"
-                                                    Tag="{markup1:Int32 15}"
-                                                    ToggleType="Radio" />
-                                                <MenuItem
-                                                    x:Name="AutoPlayInterval30SecondsMenuItem"
-                                                    Click="AutoPlayIntervalMenuItem_OnClick"
-                                                    GroupName="AutoPlayInterval"
-                                                    Header="{I18N {x:Static pixeval:EntryViewerPageResources+AutoPlayInterval.Seconds30}}"
-                                                    Tag="{markup1:Int32 30}"
-                                                    ToggleType="Radio" />
-                                                <Separator />
-                                                <MenuItem
-                                                    x:Name="AutoPlaySequentialModeMenuItem"
-                                                    Click="AutoPlayModeMenuItem_OnClick"
-                                                    GroupName="AutoPlayMode"
-                                                    Header="{I18N {x:Static pixeval:EnumResources+IllustrationViewerAutoPlayMode.Sequential}}"
-                                                    Tag="{x:Static options:IllustrationViewerAutoPlayMode.Sequential}"
-                                                    ToggleType="Radio" />
-                                                <MenuItem
-                                                    x:Name="AutoPlayLoopPlaybackModeMenuItem"
-                                                    Click="AutoPlayModeMenuItem_OnClick"
-                                                    GroupName="AutoPlayMode"
-                                                    Header="{I18N {x:Static pixeval:EnumResources+IllustrationViewerAutoPlayMode.Loop}}"
-                                                    Tag="{x:Static options:IllustrationViewerAutoPlayMode.Loop}"
-                                                    ToggleType="Radio" />
-                                                <Separator />
-                                                <MenuItem
-                                                    x:Name="AutoPlayCurrentWorkScopeMenuItem"
-                                                    Click="AutoPlayScopeMenuItem_OnClick"
-                                                    GroupName="AutoPlayScope"
-                                                    Header="{I18N {x:Static pixeval:EnumResources+IllustrationViewerAutoPlayScope.CurrentWork}}"
-                                                    Tag="{x:Static options:IllustrationViewerAutoPlayScope.CurrentWork}"
-                                                    ToggleType="Radio" />
-                                                <MenuItem
-                                                    x:Name="AutoPlayAllWorksScopeMenuItem"
-                                                    Click="AutoPlayScopeMenuItem_OnClick"
-                                                    GroupName="AutoPlayScope"
-                                                    Header="{I18N {x:Static pixeval:EnumResources+IllustrationViewerAutoPlayScope.AllWorks}}"
-                                                    Tag="{x:Static options:IllustrationViewerAutoPlayScope.AllWorks}"
-                                                    ToggleType="Radio" />
-                                            </ContextMenu>
-                                        </CommandBarToggleButton.ContextMenu>
-                                    </CommandBarToggleButton>
-                                    <CommandBarButton
-                                        Command="{Binding PrevCommand}"
-                                        ContextRequested="PrevButton_OnRightClick"
-                                        Icon="{markup:SymbolIcon ChevronLeft}"
-                                        IsEnabled="{Binding PrevButtonText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
-                                        Label="{Binding PrevButtonText}" />
-                                    <CommandBarButton
-                                        Command="{Binding NextCommand}"
-                                        ContextRequested="NextButton_OnRightClick"
-                                        Icon="{markup:SymbolIcon ChevronRight}"
-                                        IsEnabled="{Binding NextButtonText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
-                                        Label="{Binding NextButtonText}" />
-                                </CommandBar.PrimaryCommands>
-                            </CommandBar>
+                            <ScrollViewer HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Disabled">
+                                <CommandBar
+                                    x:Name="ZoomPane"
+                                    HorizontalAlignment="Center"
+                                    VerticalAlignment="Top"
+                                    BorderBrush="Transparent"
+                                    BorderThickness="0"
+                                    Classes="floating-command-bar"
+                                    CornerRadius="0"
+                                    Theme="{StaticResource FloatingCommandBarTheme}">
+                                    <CommandBar.PrimaryCommands>
+                                        <CommandBarToggleButton
+                                            Command="{Binding CurrentImage.CurrentPage.PlayPauseCommand, FallbackValue={x:Null}}"
+                                            Icon="{markup1:SymbolIconEx Symbol={markup1:EitherBinding {Binding CurrentImage.CurrentPage.IsPlaying, FallbackValue={x:False}},
+                                                                                                      Pause,
+                                                                                                      Play,
+                                                                                                      x:TypeArguments=common:Symbol}}"
+                                            IsChecked="{Binding CurrentImage.CurrentPage.IsPlaying, Mode=TwoWay, FallbackValue={x:False}}"
+                                            IsEnabled="{Binding CurrentImage.CurrentPage.LoadSuccessfully, FallbackValue={x:False}}"
+                                            Label="{I18N {x:Static pixeval:MiscResources.Play}}">
+                                            <CommandBarToggleButton.IsVisible>
+                                                <MultiBinding Converter="{x:Static BoolConverters.And}">
+                                                    <Binding FallbackValue="False" Path="CurrentImage.CurrentPage.IsAnimated" />
+                                                    <Binding Mode="OneTime" Path="#I.IsSwipeMode" />
+                                                </MultiBinding>
+                                            </CommandBarToggleButton.IsVisible>
+                                        </CommandBarToggleButton>
+                                        <CommandBarButton
+                                            Command="{Binding CurrentImage.CurrentPage.RotateCounterclockwiseCommand, FallbackValue={x:Null}}"
+                                            Icon="{markup:SymbolIcon ArrowRotateCounterclockwise}"
+                                            IsVisible="{Binding #I.IsSwipeMode, Mode=OneTime}"
+                                            Label="{I18N {x:Static pixeval:EntryViewerPageResources.RotateCounterclockwise}}" />
+                                        <CommandBarToggleButton
+                                            Command="{Binding CurrentImage.CurrentPage.MirrorCommand, FallbackValue={x:Null}}"
+                                            Icon="{markup:SymbolIcon FlipHorizontal}"
+                                            IsChecked="{Binding CurrentImage.CurrentPage.IsMirrored, Mode=TwoWay, FallbackValue={x:False}}"
+                                            IsVisible="{Binding #I.IsSwipeMode, Mode=OneTime}"
+                                            Label="{I18N {x:Static pixeval:EntryViewerPageResources.Mirror}}" />
+                                        <CommandBarButton
+                                            Command="{Binding CurrentImage.CurrentPage.RotateClockwiseCommand, FallbackValue={x:Null}}"
+                                            Icon="{markup:SymbolIcon ArrowRotateClockwise}"
+                                            IsVisible="{Binding #I.IsSwipeMode, Mode=OneTime}"
+                                            Label="{I18N {x:Static pixeval:EntryViewerPageResources.RotateClockwise}}" />
+                                        <CommandBarSeparator x:Name="SwipeTransformSeparator" IsVisible="{Binding #I.IsSwipeMode, Mode=OneTime}" />
+                                        <CommandBarButton
+                                            Command="{Binding CurrentImage.CurrentPage.ZoomOutCommand, FallbackValue={x:Null}}"
+                                            Icon="{markup:SymbolIcon ZoomOut}"
+                                            IsVisible="{Binding #I.IsSwipeMode, Mode=OneTime}"
+                                            Label="{I18N {x:Static pixeval:EntryViewerPageResources.ZoomOut}}" />
+                                        <CommandBarButton
+                                            Command="{Binding #I.ImageViewer.ZoomOutCommand}"
+                                            Icon="{markup:SymbolIcon ZoomOut}"
+                                            IsVisible="{Binding #I.IsSwipeMode, Converter={x:Static BoolConverters.Not}, Mode=OneTime}"
+                                            Label="{I18N {x:Static pixeval:EntryViewerPageResources.ZoomOut}}" />
+                                        <controls:CommandBarElementContainer IsVisible="{Binding #I.IsSwipeMode, Mode=OneTime}">
+                                            <TextBlock Text="{Binding CurrentImage.CurrentPage.ZoomFactor, StringFormat={}{0:P0}, FallbackValue=100%}" />
+                                        </controls:CommandBarElementContainer>
+                                        <controls:CommandBarElementContainer>
+                                            <controls:CommandBarElementContainer.IsVisible>
+                                                <Binding
+                                                    Converter="{x:Static BoolConverters.Not}"
+                                                    Mode="OneTime"
+                                                    Path="#I.IsSwipeMode" />
+                                            </controls:CommandBarElementContainer.IsVisible>
+                                            <TextBlock Text="{Binding #I.ImageViewer.ZoomFactor, StringFormat={}{0:P0}}" />
+                                        </controls:CommandBarElementContainer>
+                                        <CommandBarButton
+                                            Command="{Binding CurrentImage.CurrentPage.ZoomInCommand, FallbackValue={x:Null}}"
+                                            Icon="{markup:SymbolIcon ZoomIn}"
+                                            IsVisible="{Binding #I.IsSwipeMode, Mode=OneTime}"
+                                            Label="{I18N {x:Static pixeval:EntryViewerPageResources.ZoomIn}}" />
+                                        <CommandBarButton
+                                            Command="{Binding #I.ImageViewer.ZoomInCommand}"
+                                            Icon="{markup:SymbolIcon ZoomIn}"
+                                            IsVisible="{Binding #I.IsSwipeMode, Converter={x:Static BoolConverters.Not}, Mode=OneTime}"
+                                            Label="{I18N {x:Static pixeval:EntryViewerPageResources.ZoomIn}}" />
+                                        <CommandBarButton
+                                            Command="{Binding CurrentImage.CurrentPage.ZoomToOriginalCommand, FallbackValue={x:Null}}"
+                                            Icon="{markup:SymbolIcon RatioOneToOne}"
+                                            IsVisible="{Binding #I.IsSwipeMode, Mode=OneTime}"
+                                            Label="{I18N {x:Static pixeval:EntryViewerPageResources.ZoomToOriginal}}" />
+                                        <CommandBarButton
+                                            Command="{Binding #I.ImageViewer.ZoomToOriginalCommand}"
+                                            Icon="{markup:SymbolIcon RatioOneToOne}"
+                                            IsVisible="{Binding #I.IsSwipeMode, Converter={x:Static BoolConverters.Not}, Mode=OneTime}"
+                                            Label="{I18N {x:Static pixeval:EntryViewerPageResources.ZoomToOriginal}}" />
+                                        <CommandBarButton
+                                            Command="{Binding #I.SwipeImageViewer.CurrentPage.ZoomToFitCommand, FallbackValue={x:Null}}"
+                                            Icon="{markup:SymbolIcon PageFit}"
+                                            IsVisible="{Binding #I.IsSwipeMode, Mode=OneTime}"
+                                            Label="{I18N {x:Static pixeval:EntryViewerPageResources.ZoomToFit}}" />
+                                        <CommandBarSeparator />
+                                        <CommandBarToggleButton
+                                            Icon="{markup:SymbolIcon SlidePlay}"
+                                            IsChecked="{Binding IsAutoPlaying}"
+                                            Label="{I18N {x:Static pixeval:EntryViewerPageResources.AutoPlay}}">
+                                            <CommandBarToggleButton.ContextMenu>
+                                                <ContextMenu Opened="AutoPlayMenuFlyout_OnOpened">
+                                                    <MenuItem
+                                                        x:Name="AutoPlayInterval1SecondMenuItem"
+                                                        Click="AutoPlayIntervalMenuItem_OnClick"
+                                                        GroupName="AutoPlayInterval"
+                                                        Header="{I18N {x:Static pixeval:EntryViewerPageResources+AutoPlayInterval.Seconds1}}"
+                                                        Tag="{markup1:Int32 1}"
+                                                        ToggleType="Radio" />
+                                                    <MenuItem
+                                                        x:Name="AutoPlayInterval3SecondsMenuItem"
+                                                        Click="AutoPlayIntervalMenuItem_OnClick"
+                                                        GroupName="AutoPlayInterval"
+                                                        Header="{I18N {x:Static pixeval:EntryViewerPageResources+AutoPlayInterval.Seconds3}}"
+                                                        Tag="{markup1:Int32 3}"
+                                                        ToggleType="Radio" />
+                                                    <MenuItem
+                                                        x:Name="AutoPlayInterval5SecondsMenuItem"
+                                                        Click="AutoPlayIntervalMenuItem_OnClick"
+                                                        GroupName="AutoPlayInterval"
+                                                        Header="{I18N {x:Static pixeval:EntryViewerPageResources+AutoPlayInterval.Seconds5}}"
+                                                        Tag="{markup1:Int32 5}"
+                                                        ToggleType="Radio" />
+                                                    <MenuItem
+                                                        x:Name="AutoPlayInterval10SecondsMenuItem"
+                                                        Click="AutoPlayIntervalMenuItem_OnClick"
+                                                        GroupName="AutoPlayInterval"
+                                                        Header="{I18N {x:Static pixeval:EntryViewerPageResources+AutoPlayInterval.Seconds10}}"
+                                                        Tag="{markup1:Int32 10}"
+                                                        ToggleType="Radio" />
+                                                    <MenuItem
+                                                        x:Name="AutoPlayInterval15SecondsMenuItem"
+                                                        Click="AutoPlayIntervalMenuItem_OnClick"
+                                                        GroupName="AutoPlayInterval"
+                                                        Header="{I18N {x:Static pixeval:EntryViewerPageResources+AutoPlayInterval.Seconds15}}"
+                                                        Tag="{markup1:Int32 15}"
+                                                        ToggleType="Radio" />
+                                                    <MenuItem
+                                                        x:Name="AutoPlayInterval30SecondsMenuItem"
+                                                        Click="AutoPlayIntervalMenuItem_OnClick"
+                                                        GroupName="AutoPlayInterval"
+                                                        Header="{I18N {x:Static pixeval:EntryViewerPageResources+AutoPlayInterval.Seconds30}}"
+                                                        Tag="{markup1:Int32 30}"
+                                                        ToggleType="Radio" />
+                                                    <Separator />
+                                                    <MenuItem
+                                                        x:Name="AutoPlaySequentialModeMenuItem"
+                                                        Click="AutoPlayModeMenuItem_OnClick"
+                                                        GroupName="AutoPlayMode"
+                                                        Header="{I18N {x:Static pixeval:EnumResources+IllustrationViewerAutoPlayMode.Sequential}}"
+                                                        Tag="{x:Static options:IllustrationViewerAutoPlayMode.Sequential}"
+                                                        ToggleType="Radio" />
+                                                    <MenuItem
+                                                        x:Name="AutoPlayLoopPlaybackModeMenuItem"
+                                                        Click="AutoPlayModeMenuItem_OnClick"
+                                                        GroupName="AutoPlayMode"
+                                                        Header="{I18N {x:Static pixeval:EnumResources+IllustrationViewerAutoPlayMode.Loop}}"
+                                                        Tag="{x:Static options:IllustrationViewerAutoPlayMode.Loop}"
+                                                        ToggleType="Radio" />
+                                                    <Separator />
+                                                    <MenuItem
+                                                        x:Name="AutoPlayCurrentWorkScopeMenuItem"
+                                                        Click="AutoPlayScopeMenuItem_OnClick"
+                                                        GroupName="AutoPlayScope"
+                                                        Header="{I18N {x:Static pixeval:EnumResources+IllustrationViewerAutoPlayScope.CurrentWork}}"
+                                                        Tag="{x:Static options:IllustrationViewerAutoPlayScope.CurrentWork}"
+                                                        ToggleType="Radio" />
+                                                    <MenuItem
+                                                        x:Name="AutoPlayAllWorksScopeMenuItem"
+                                                        Click="AutoPlayScopeMenuItem_OnClick"
+                                                        GroupName="AutoPlayScope"
+                                                        Header="{I18N {x:Static pixeval:EnumResources+IllustrationViewerAutoPlayScope.AllWorks}}"
+                                                        Tag="{x:Static options:IllustrationViewerAutoPlayScope.AllWorks}"
+                                                        ToggleType="Radio" />
+                                                </ContextMenu>
+                                            </CommandBarToggleButton.ContextMenu>
+                                        </CommandBarToggleButton>
+                                        <CommandBarButton
+                                            Command="{Binding PrevCommand}"
+                                            ContextRequested="PrevButton_OnRightClick"
+                                            Icon="{markup:SymbolIcon ChevronLeft}"
+                                            IsEnabled="{Binding PrevButtonText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+                                            Label="{Binding PrevButtonText}" />
+                                        <CommandBarButton
+                                            Command="{Binding NextCommand}"
+                                            ContextRequested="NextButton_OnRightClick"
+                                            Icon="{markup:SymbolIcon ChevronRight}"
+                                            IsEnabled="{Binding NextButtonText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+                                            Label="{Binding NextButtonText}" />
+                                    </CommandBar.PrimaryCommands>
+                                </CommandBar>
+                            </ScrollViewer>
                         </StackPanel>
                     </Border>
                 </Panel>

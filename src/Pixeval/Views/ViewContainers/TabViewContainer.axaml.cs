@@ -183,7 +183,7 @@ public partial class TabViewContainer : ViewContainerBase
             }
     }
 
-    public void ReloadNavigation() => RebuildNavigation();
+    public override void ReloadNavigation() => RebuildNavigation();
 
     private void RebuildNavigation()
     {

@@ -43,8 +43,11 @@ public record DownloadSettingsGroup
 
     private static string GetSpecialFolder()
     {
-        var picPath = Environment.GetFolderPath(Environment.SpecialFolder.MyPictures, Environment.SpecialFolderOption.None);
         var docPath = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments, Environment.SpecialFolderOption.None);
+        if (OperatingSystem.IsIOS())
+            return Path.Join(docPath, "@{is_novel?Novels:Pictures}");
+
+        var picPath = Environment.GetFolderPath(Environment.SpecialFolder.MyPictures, Environment.SpecialFolderOption.None);
         var picDirectory = Path.GetDirectoryName(picPath);
         return picDirectory == Path.GetDirectoryName(docPath)
             ? Path.Join(picDirectory!,

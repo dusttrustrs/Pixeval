@@ -8,8 +8,10 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Presenters;
 using Avalonia.Controls.Templates;
+using Avalonia.Input;
 using Avalonia.Threading;
 using CommunityToolkit.Mvvm.Input;
+using Pixeval.Utilities;
 using Pixeval.ViewModels.Viewers;
 using SmoothScroll.Avalonia.Controls;
 
@@ -48,6 +50,7 @@ public partial class SingleImageViewer : UserControl
     {
         InitializeComponent();
         UpdateViewMode();
+        DoubleTapped += OnDoubleTapped;
     }
 
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
@@ -124,6 +127,51 @@ public partial class SingleImageViewer : UserControl
             && ViewerScrollView is { Viewport: { Width: > 0, Height: > 0 } viewport })
             _pendingView = new(size, new(0.5, 0.5), GetPixelScale(viewport, size), true);
         QueueViewUpdate();
+    }
+
+    internal bool IsAtHorizontalEdge(double deltaX)
+    {
+        if (!UseScrollView
+            || ViewerScrollView is not { Viewport: { Width: > 0 } viewport } scrollView
+            || ImageViewer?.Source is not { Size: { Width: > 0 } size })
+            return true;
+
+        var renderedWidth = size.Width * scrollView.ZoomFactor;
+        if (renderedWidth <= viewport.Width + 2)
+            return true;
+
+        return deltaX > 0
+            ? scrollView.Offset.X <= 1.5
+            : scrollView.Offset.X >= renderedWidth - viewport.Width - 1.5;
+    }
+
+    private void OnDoubleTapped(object? sender, TappedEventArgs e)
+    {
+        if (!UseScrollView
+            || ImageViewer?.Source is not { IsInitialized: true, Size: { Width: > 0, Height: > 0 } size }
+            || ViewerScrollView is not { Viewport: { Width: > 0, Height: > 0 } viewport } scrollView)
+            return;
+
+        PlatformHapticsHelper.LightImpact?.Invoke();
+        var fitScale = GetPixelScale(viewport, size);
+        if (scrollView.ZoomFactor > fitScale * 1.15)
+        {
+            _pendingView = new(size, new(0.5, 0.5), fitScale, true);
+            QueueViewUpdate();
+            e.Handled = true;
+            return;
+        }
+
+        var tapPoint = e.GetPosition(scrollView);
+        var rendered = size * scrollView.ZoomFactor;
+        var anchor = new Point(
+            Math.Clamp((scrollView.Offset.X + tapPoint.X - Math.Max(0, (viewport.Width - rendered.Width) / 2)) / Math.Max(1, rendered.Width), 0.1, 0.9),
+            Math.Clamp((scrollView.Offset.Y + tapPoint.Y - Math.Max(0, (viewport.Height - rendered.Height) / 2)) / Math.Max(1, rendered.Height), 0.1, 0.9));
+
+        var targetZoom = ConstrainZoomFactor(scrollView, fitScale * 2.2);
+        _pendingView = new(size, anchor, targetZoom, true);
+        QueueViewUpdate();
+        e.Handled = true;
     }
 
     private void ImageViewerOnSourceSizeChanged(object? sender, SourceSizeChangedEventArgs e)

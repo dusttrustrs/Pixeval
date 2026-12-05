@@ -25,13 +25,13 @@ public partial class SettingsPage : NavigationPage
     protected override void OnUnloaded(RoutedEventArgs e)
     {
         base.OnUnloaded(e);
-        ValueSaving(Parent);
+        ValueSaving();
     }
 
     /// <summary>
-    /// 保存设置
+    /// 静默保存设置
     /// </summary>
-    private void ValueSaving(object? parent)
+    private void ValueSaving()
     {
         if (DataContext is not SettingsPageViewModel vm)
             return;
@@ -41,8 +41,6 @@ public partial class SettingsPage : NavigationPage
                 settingsEntry.ValueSaving(extensionGroup.Model.Values);
 
         AppInfo.SaveSettings();
-        // Parent is TabsView
-        TopLevel.GetTopLevel(parent as Control)?.ViewContainer?.ShowSuccess(I18NManager.GetResource(SettingsMainViewResources.SettingsSaved));
     }
 
     public static string ReleaseTitle => GetReleaseTitle(AppInfo.AppVersion.CurrentVersion);

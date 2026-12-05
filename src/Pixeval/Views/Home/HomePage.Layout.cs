@@ -10,6 +10,8 @@ namespace Pixeval.Views.Home;
 
 public sealed partial class HomePage
 {
+    private Panel ActiveCardsPanel => IsMobileLayout ? MobileCardsPanel : HomeGrid;
+
     private void RefreshGrid()
     {
         _isRefreshingGrid = true;
@@ -18,12 +20,19 @@ public sealed partial class HomePage
             NormalizeCards();
             EnsureGridDefinitions(HomeGrid);
             EnsureGuideGrid();
-            foreach (var child in HomeGrid.Children.OfType<HomePageCardControl>())
+            foreach (var child in HomeGrid.Children.OfType<HomePageCardControl>()
+                         .Concat(MobileCardsPanel.Children.OfType<HomePageCardControl>())
+                         .ToArray())
                 DisposeCardControl(child);
 
             HomeGrid.Children.Clear();
+            MobileCardsPanel.Children.Clear();
 
-            foreach (var card in _cards)
+            var orderedCards = IsMobileLayout
+                ? _cards.OrderBy(static c => c.Row).ThenBy(static c => c.Column)
+                : _cards.AsEnumerable();
+
+            foreach (var card in orderedCards)
                 AddCardControl(card);
         }
         finally
@@ -54,14 +63,14 @@ public sealed partial class HomePage
 
     private void RefreshSelectionVisuals()
     {
-        foreach (var control in HomeGrid.Children.OfType<HomePageCardControl>())
+        foreach (var control in ActiveCardsPanel.Children.OfType<HomePageCardControl>())
             control.IsSelected = control.Card == _selectedCard;
     }
 
     private void RefreshEditModeVisuals()
     {
         var isEditing = ViewModel.IsEditMode;
-        foreach (var control in HomeGrid.Children.OfType<HomePageCardControl>())
+        foreach (var control in ActiveCardsPanel.Children.OfType<HomePageCardControl>())
             control.IsEditing = isEditing;
     }
 
@@ -76,20 +85,18 @@ public sealed partial class HomePage
         control.EditPreview += HomeCardControl_OnEditPreview;
         control.EditCompleted += HomeCardControl_OnEditCompleted;
         control.DeleteRequested += HomeCardControl_OnDeleteRequested;
-        Grid.SetColumn(control, card.Column);
-        Grid.SetRow(control, card.Row);
-        Grid.SetColumnSpan(control, card.ColumnSpan);
-        Grid.SetRowSpan(control, card.RowSpan);
-        HomeGrid.Children.Add(control);
+        ApplyCardLayout(control);
+        ActiveCardsPanel.Children.Add(control);
     }
 
     private void SyncCardControls()
     {
-        for (var i = HomeGrid.Children.Count - 1; i >= 0; i--)
-            if (HomeGrid.Children[i] is HomePageCardControl control && !_cards.Any(card => ReferenceEquals(card, control.Card)))
+        var panel = ActiveCardsPanel;
+        for (var i = panel.Children.Count - 1; i >= 0; i--)
+            if (panel.Children[i] is HomePageCardControl control && !_cards.Any(card => ReferenceEquals(card, control.Card)))
             {
                 DisposeCardControl(control);
-                HomeGrid.Children.RemoveAt(i);
+                panel.Children.RemoveAt(i);
             }
 
         foreach (var card in _cards)
@@ -111,12 +118,13 @@ public sealed partial class HomePage
 
     private void RemoveCardControl(HomePageCardLayout card)
     {
-        for (var i = HomeGrid.Children.Count - 1; i >= 0; i--)
-            if (HomeGrid.Children[i] is HomePageCardControl control && control.Card == card)
+        var panel = ActiveCardsPanel;
+        for (var i = panel.Children.Count - 1; i >= 0; i--)
+            if (panel.Children[i] is HomePageCardControl control && control.Card == card)
             {
                 control.CancelEdit();
                 DisposeCardControl(control);
-                HomeGrid.Children.RemoveAt(i);
+                panel.Children.RemoveAt(i);
                 return;
             }
     }
@@ -135,7 +143,7 @@ public sealed partial class HomePage
 
     private bool TryGetCardControl(HomePageCardLayout card, out HomePageCardControl control)
     {
-        foreach (var child in HomeGrid.Children)
+        foreach (var child in ActiveCardsPanel.Children)
             if (child is HomePageCardControl candidate && ReferenceEquals(candidate.Card, card))
             {
                 control = candidate;
@@ -148,9 +156,18 @@ public sealed partial class HomePage
 
     private static void DisposeCardControl(HomePageCardControl control) => control.Dispose();
 
-    private static void ApplyCardLayout(HomePageCardControl control)
+    private void ApplyCardLayout(HomePageCardControl control)
     {
         var card = control.Card;
+        if (IsMobileLayout)
+        {
+            control.MinHeight = 290;
+            control.Height = 320;
+            return;
+        }
+
+        control.MinHeight = 0;
+        control.Height = double.NaN;
         Grid.SetColumn(control, card.Column);
         Grid.SetRow(control, card.Row);
         Grid.SetColumnSpan(control, card.ColumnSpan);

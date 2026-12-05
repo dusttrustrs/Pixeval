@@ -19,6 +19,12 @@ public abstract class ViewContainerBase : ContentControl
 
     public abstract void NavigateTo(Page page, bool removeCurrentPage = false);
 
+    public virtual void ReloadNavigation() { }
+
+    public virtual bool CanGoBack => false;
+
+    public virtual bool TryGoBack() => false;
+
     protected void RegisterContentDialogHost(TopLevel? topLevel)
     {
         if (topLevel is not null)

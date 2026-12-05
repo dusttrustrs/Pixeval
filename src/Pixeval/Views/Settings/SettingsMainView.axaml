@@ -21,7 +21,7 @@
     d:DesignHeight="800"
     d:DesignWidth="800">
     <ScrollViewer>
-        <StackPanel Margin="20" Spacing="{StaticResource SettingStackPanelSpacing}">
+        <StackPanel Margin="16,12,16,96" Spacing="{StaticResource SettingStackPanelSpacing}">
             <controls:SettingsExpander HeaderIcon="{markup:SymbolIcon ArrowSync}">
                 <controls:SettingsExpander.Header>
                     <HyperlinkButton
@@ -43,7 +43,7 @@
                 <controls:SettingsExpander.Items>
                     <controls:SettingsCard
                         ActionIcon="{markup:SymbolIcon Open}"
-                        Click="{x:Static utilities:AvaloniaHelper.LaunchUriTagInWebBrowser}"
+                        Click="{x:Static utilities:AvaloniaHelper.LaunchFileTagInWebBrowser}"
                         Description="{I18N {x:Static pixeval:SettingsMainViewResources+OpenTempEntry.Description}}"
                         Header="{I18N {x:Static pixeval:SettingsMainViewResources+OpenTempEntry.Header}}"
                         HeaderIcon="{markup:SymbolIcon FolderLightning}"
@@ -56,6 +56,7 @@
                         Header="{I18N {x:Static pixeval:SettingsMainViewResources+MsStoreCheckForUpdatesEntry.Header}}"
                         HeaderIcon="{markup:SymbolIcon StoreMicrosoft}"
                         IsClickEnabled="True"
+                        IsVisible="{OnPlatform Default=False, Windows=True}"
                         Tag="ms-windows-store://pdp/?ProductId=9P1RZL9Z8454" />
                     <controls:SettingsCard
                         ActionIcon="{markup:SymbolIcon ChevronRight}"
@@ -113,7 +114,7 @@
                     </controls:SettingsCard>
                     <controls:SettingsCard
                         ActionIcon="{markup:SymbolIcon Open}"
-                        Click="{x:Static utilities:AvaloniaHelper.LaunchUriTagInWebBrowser}"
+                        Click="{x:Static utilities:AvaloniaHelper.LaunchFileTagInWebBrowser}"
                         Description="{I18N {x:Static pixeval:SettingsMainViewResources+OpenLogEntry.Description}}"
                         Header="{I18N {x:Static pixeval:SettingsMainViewResources+OpenLogEntry.Header}}"
                         HeaderIcon="{markup:SymbolIcon FolderList}"
@@ -121,7 +122,7 @@
                         Tag="{x:Static appManagement:AppInfo.LogsFolder}" />
                     <controls:SettingsCard
                         ActionIcon="{markup:SymbolIcon Open}"
-                        Click="{x:Static utilities:AvaloniaHelper.LaunchUriTagInWebBrowser}"
+                        Click="{x:Static utilities:AvaloniaHelper.LaunchFileTagInWebBrowser}"
                         Description="{I18N {x:Static pixeval:SettingsMainViewResources+OpenTempEntry.Description}}"
                         Header="{I18N {x:Static pixeval:SettingsMainViewResources+OpenTempEntry.Header}}"
                         HeaderIcon="{markup:SymbolIcon FolderLightning}"
@@ -129,7 +130,7 @@
                         Tag="{x:Static appManagement:AppInfo.TempFolder}" />
                     <controls:SettingsCard
                         ActionIcon="{markup:SymbolIcon Open}"
-                        Click="{x:Static utilities:AvaloniaHelper.LaunchUriTagInWebBrowser}"
+                        Click="{x:Static utilities:AvaloniaHelper.LaunchFileTagInWebBrowser}"
                         Description="{I18N {x:Static pixeval:SettingsMainViewResources+OpenLocalEntry.Description}}"
                         Header="{I18N {x:Static pixeval:SettingsMainViewResources+OpenLocalEntry.Header}}"
                         HeaderIcon="{markup:SymbolIcon FolderBriefcase}"
@@ -137,7 +138,7 @@
                         Tag="{x:Static appManagement:AppInfo.ApplicationFolderPath}" />
                     <controls:SettingsCard
                         ActionIcon="{markup:SymbolIcon Open}"
-                        Click="{x:Static utilities:AvaloniaHelper.LaunchUriTagInWebBrowser}"
+                        Click="{x:Static utilities:AvaloniaHelper.LaunchFileTagInWebBrowser}"
                         Description="{I18N {x:Static pixeval:SettingsMainViewResources+OpenExtensionsEntry.Description}}"
                         Header="{I18N {x:Static pixeval:SettingsMainViewResources+OpenExtensionsEntry.Header}}"
                         HeaderIcon="{markup:SymbolIcon FolderAdd}"
@@ -145,7 +146,7 @@
                         Tag="{x:Static appManagement:AppInfo.ExtensionsFolder}" />
                     <controls:SettingsCard
                         ActionIcon="{markup:SymbolIcon Open}"
-                        Click="{x:Static utilities:AvaloniaHelper.LaunchUriTagInWebBrowser}"
+                        Click="{x:Static utilities:AvaloniaHelper.LaunchFileTagInWebBrowser}"
                         Description="{I18N {x:Static pixeval:SettingsMainViewResources+OpenSettingsEntry.Description}}"
                         Header="{I18N {x:Static pixeval:SettingsMainViewResources+OpenSettingsEntry.Header}}"
                         HeaderIcon="{markup:SymbolIcon FolderPerson}"
@@ -161,6 +162,7 @@
                 Header="{I18N {x:Static pixeval:SettingsMainViewResources+RateEntry.Header}}"
                 HeaderIcon="{markup:SymbolIcon Star}"
                 IsClickEnabled="True"
+                IsVisible="{OnPlatform Default=False, Windows=True}"
                 Tag="ms-windows-store://pdp/?ProductId=9P1RZL9Z8454" />
 
             <controls:SettingsCard
@@ -186,7 +188,7 @@
                 <controls:SettingsExpander.Items>
                     <controls:SettingsCard
                         ActionIcon="{markup:SymbolIcon Open}"
-                        Click="{x:Static utilities:AvaloniaHelper.LaunchUriTagInWebBrowser}"
+                        Click="{x:Static utilities:AvaloniaHelper.LaunchFileTagInWebBrowser}"
                         Description="{I18N {x:Static pixeval:SettingsMainViewResources+OpenSettingsEntry.Description}}"
                         Header="{I18N {x:Static pixeval:SettingsMainViewResources+OpenSettingsEntry.Header}}"
                         HeaderIcon="{markup:SymbolIcon FolderPerson}"

@@ -1,0 +1,36 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+	<PropertyGroup>
+		<BuildNativeIosPlugin Condition="'$(BuildNativeIosPlugin)' == ''">false</BuildNativeIosPlugin>
+		<TargetFramework>net11.0</TargetFramework>
+		<PublishAot Condition="'$(BuildNativeIosPlugin)' == 'true'">true</PublishAot>
+		<PublishAotUsingRuntimePack Condition="'$(BuildNativeIosPlugin)' == 'true'">true</PublishAotUsingRuntimePack>
+		<NativeLib Condition="'$(BuildNativeIosPlugin)' == 'true'">Shared</NativeLib>
+		<AppleMinOSVersion Condition="'$(BuildNativeIosPlugin)' == 'true'">15.0</AppleMinOSVersion>
+		<Nullable>enable</Nullable>
+		<AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+		<IsAotCompatible>true</IsAotCompatible>
+		<LangVersion>preview</LangVersion>
+		<DefineConstants Condition="'$(BuildNativeIosPlugin)' == 'true' or '$(NativeLib)' == 'Shared'">$(DefineConstants);PIXEVAL_NATIVE_PLUGIN</DefineConstants>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<PackageReference Include="Pixeval.Extensions.SDK" Version="5.0.0" />
+
+		<EmbeddedResource Include="Assets/logo.png" Link="logo.png" LogicalName="logo" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<Compile Update="Strings/Resource.Designer.cs">
+			<DesignTime>True</DesignTime>
+			<AutoGen>True</AutoGen>
+			<DependentUpon>Resource.resx</DependentUpon>
+		</Compile>
+
+		<EmbeddedResource Update="Strings/Resource.resx">
+			<Generator>ResXFileCodeGenerator</Generator>
+			<LastGenOutput>Resource.Designer.cs</LastGenOutput>
+		</EmbeddedResource>
+	</ItemGroup>
+
+</Project>

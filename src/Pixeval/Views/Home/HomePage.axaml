@@ -1,4 +1,4 @@
-﻿<DrawerPage
+<DrawerPage
     x:Class="Pixeval.Views.Home.HomePage"
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
@@ -14,6 +14,7 @@
     xmlns:viewModels="using:Pixeval.ViewModels.Home"
     xmlns:views="using:Pixeval.Views"
     x:DataType="{x:Type viewModels:HomePageViewModel}"
+    x:Name="RootPage"
     Background="Transparent"
     BorderThickness="0"
     DrawerLayoutBehavior="Split"
@@ -24,8 +25,8 @@
                              IconVariant=Color}"
     IsOpen="{Binding IsEditMode, Mode=TwoWay}"
     mc:Ignorable="d"
-    d:DesignHeight="450"
-    d:DesignWidth="800">
+    d:DesignHeight="800"
+    d:DesignWidth="420">
     <DrawerPage.Styles>
         <!--  The home toolbar controls the editor in place of the template toggles.  -->
         <Style Selector="DrawerPage /template/ Border#PART_TopBar, DrawerPage /template/ ToggleButton#PART_CompactPaneToggle">
@@ -33,17 +34,17 @@
         </Style>
 
         <Style Selector="Border.editor-section">
-            <Setter Property="Padding" Value="12" />
-            <Setter Property="Background" Value="{DynamicResource CardBackgroundFillColorDefaultBrush}" />
-            <Setter Property="BorderBrush" Value="{DynamicResource CardStrokeColorDefaultBrush}" />
+            <Setter Property="Padding" Value="14" />
+            <Setter Property="Background" Value="{DynamicResource LiquidGlassSurfaceBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource LiquidGlassHighlightBorderBrush}" />
             <Setter Property="BorderThickness" Value="1" />
-            <Setter Property="CornerRadius" Value="{StaticResource OverlayCornerRadius}" />
+            <Setter Property="CornerRadius" Value="18" />
         </Style>
 
         <Style Selector="Border.home-grid-guide-cell">
             <Setter Property="BorderBrush" Value="{DynamicResource CardStrokeColorDefaultBrush}" />
             <Setter Property="BorderThickness" Value="1" />
-            <Setter Property="CornerRadius" Value="{StaticResource OverlayCornerRadius}" />
+            <Setter Property="CornerRadius" Value="16" />
         </Style>
 
         <Style Selector="TextBlock.editor-label">
@@ -62,15 +63,20 @@
             <Setter Property="Minimum" Value="1" />
         </Style>
     </DrawerPage.Styles>
-    <DockPanel x:DataType="{x:Type viewModels:HomePageViewModel}" DataContext="{Binding $parent[home:HomePage].DataContext}">
+
+    <DockPanel x:DataType="{x:Type viewModels:HomePageViewModel}" DataContext="{Binding #RootPage.DataContext}">
+        <!--  桌面端顶部工具栏  -->
         <DockPanel
             Margin="16,4"
             DockPanel.Dock="Top"
             HorizontalSpacing="8">
             <DockPanel.IsVisible>
-                <MultiBinding Converter="{x:Static BoolConverters.Or}">
-                    <Binding Path="IsEditMode" />
-                    <Binding Path="!HideHomePageToolbar" Source="{x:Static views:PixevalSettings.Instance}" />
+                <MultiBinding Converter="{x:Static BoolConverters.And}">
+                    <Binding Path="!#RootPage.IsMobileLayout" />
+                    <MultiBinding Converter="{x:Static BoolConverters.Or}">
+                        <Binding Path="IsEditMode" />
+                        <Binding Path="!HideHomePageToolbar" Source="{x:Static views:PixevalSettings.Instance}" />
+                    </MultiBinding>
                 </MultiBinding>
             </DockPanel.IsVisible>
             <Border
@@ -104,17 +110,169 @@
             </CommandBar>
         </DockPanel>
 
-        <Grid Margin="16" ClipToBounds="True">
+        <Grid>
+            <!--  桌面端网格布局  -->
             <Grid
-                x:Name="GuideGrid"
-                ColumnSpacing="12"
-                IsHitTestVisible="False"
-                IsVisible="{Binding IsEditMode}"
-                RowSpacing="12" />
-            <Grid
-                x:Name="HomeGrid"
-                ColumnSpacing="12"
-                RowSpacing="12" />
+                x:Name="DesktopGridContainer"
+                Margin="16"
+                ClipToBounds="True"
+                IsVisible="{Binding !#RootPage.IsMobileLayout}">
+                <Grid
+                    x:Name="GuideGrid"
+                    ColumnSpacing="14"
+                    IsHitTestVisible="False"
+                    IsVisible="{Binding IsEditMode}"
+                    RowSpacing="14" />
+                <Grid
+                    x:Name="HomeGrid"
+                    ColumnSpacing="14"
+                    RowSpacing="14" />
+            </Grid>
+
+            <!--  移动端自适应卡片流 + 下拉刷新  -->
+            <controls:PullToRefreshContainer
+                x:Name="MobilePullRefreshContainer"
+                IsVisible="{Binding #RootPage.IsMobileLayout}"
+                RefreshRequested="MobilePullToRefresh_OnRefreshRequested">
+                <ScrollViewer>
+                    <StackPanel Spacing="12">
+                        <!--  Hero 顶部栏  -->
+                        <Grid
+                            Margin="16,12,16,0"
+                            ColumnDefinitions="Auto,*,Auto,Auto"
+                            ColumnSpacing="10">
+                            <Border
+                                Grid.Column="0"
+                                Width="32"
+                                Height="32"
+                                VerticalAlignment="Center"
+                                Background="{SvgResource avares://Pixeval/Assets/logo.svg}"
+                                CornerRadius="9" />
+                            <TextBlock
+                                Grid.Column="1"
+                                VerticalAlignment="Center"
+                                FontSize="22"
+                                FontWeight="Bold"
+                                Text="{x:Static appManagement:AppInfo.AppIdentifier}" />
+                            <Button
+                                Grid.Column="2"
+                                Width="44"
+                                Height="44"
+                                Click="QuickSearchButton_OnClick"
+                                Content="{markup:SymbolIcon SearchSparkle,
+                                                            FontSize=18}"
+                                Theme="{DynamicResource GlassIconButtonTheme}"
+                                ToolTip.Tip="{I18N {x:Static pixeval:MainPageResources+MobileNav.Search}}" />
+                            <ToggleButton
+                                Grid.Column="3"
+                                Width="44"
+                                Height="44"
+                                Content="{markup:SymbolIcon Edit,
+                                                            FontSize=18}"
+                                IsChecked="{Binding IsEditMode, Mode=TwoWay}"
+                                Theme="{DynamicResource GlassIconToggleButtonTheme}"
+                                ToolTip.Tip="{I18N {x:Static pixeval:HomePageResources+EditButton.Label}}" />
+                        </Grid>
+
+                        <!--  横向快捷分类胶囊条  -->
+                        <ScrollViewer
+                            HorizontalScrollBarVisibility="Hidden"
+                            VerticalScrollBarVisibility="Disabled">
+                            <StackPanel
+                                Margin="16,4"
+                                Orientation="Horizontal"
+                                Spacing="10">
+                                <Button
+                                    Click="QuickCategoryButton_OnClick"
+                                    Tag="WorkRecommended"
+                                    Theme="{DynamicResource GlassPillButtonTheme}">
+                                    <StackPanel Orientation="Horizontal" Spacing="6">
+                                        <fluent:SymbolIcon
+                                            FontSize="16"
+                                            IconVariant="Color"
+                                            Symbol="Calendar" />
+                                        <TextBlock
+                                            VerticalAlignment="Center"
+                                            FontSize="13"
+                                            FontWeight="SemiBold"
+                                            Text="{I18N {x:Static pixeval:MainPageResources+Tab.WorkRecommended}}" />
+                                    </StackPanel>
+                                </Button>
+                                <Button
+                                    Click="QuickCategoryButton_OnClick"
+                                    Tag="WorkRanking"
+                                    Theme="{DynamicResource GlassPillButtonTheme}">
+                                    <StackPanel Orientation="Horizontal" Spacing="6">
+                                        <fluent:SymbolIcon
+                                            FontSize="16"
+                                            IconVariant="Color"
+                                            Symbol="ArrowTrendingLines" />
+                                        <TextBlock
+                                            VerticalAlignment="Center"
+                                            FontSize="13"
+                                            FontWeight="SemiBold"
+                                            Text="{I18N {x:Static pixeval:MainPageResources+Tab.WorkRanking}}" />
+                                    </StackPanel>
+                                </Button>
+                                <Button
+                                    Click="QuickCategoryButton_OnClick"
+                                    Tag="WorkFollowing"
+                                    Theme="{DynamicResource GlassPillButtonTheme}">
+                                    <StackPanel Orientation="Horizontal" Spacing="6">
+                                        <fluent:SymbolIcon
+                                            FontSize="16"
+                                            IconVariant="Color"
+                                            Symbol="AlertUrgent" />
+                                        <TextBlock
+                                            VerticalAlignment="Center"
+                                            FontSize="13"
+                                            FontWeight="SemiBold"
+                                            Text="{I18N {x:Static pixeval:MainPageResources+Tab.WorkFollowing}}" />
+                                    </StackPanel>
+                                </Button>
+                                <Button
+                                    Click="QuickCategoryButton_OnClick"
+                                    Tag="WorkBookmarks"
+                                    Theme="{DynamicResource GlassPillButtonTheme}">
+                                    <StackPanel Orientation="Horizontal" Spacing="6">
+                                        <fluent:SymbolIcon
+                                            FontSize="16"
+                                            IconVariant="Color"
+                                            Symbol="Library" />
+                                        <TextBlock
+                                            VerticalAlignment="Center"
+                                            FontSize="13"
+                                            FontWeight="SemiBold"
+                                            Text="{I18N {x:Static pixeval:MainPageResources+Tab.WorkBookmarks}}" />
+                                    </StackPanel>
+                                </Button>
+                                <Button
+                                    Click="QuickCategoryButton_OnClick"
+                                    Tag="Spotlight"
+                                    Theme="{DynamicResource GlassPillButtonTheme}">
+                                    <StackPanel Orientation="Horizontal" Spacing="6">
+                                        <fluent:SymbolIcon
+                                            FontSize="16"
+                                            IconVariant="Color"
+                                            Symbol="SlideTextSparkle" />
+                                        <TextBlock
+                                            VerticalAlignment="Center"
+                                            FontSize="13"
+                                            FontWeight="SemiBold"
+                                            Text="{I18N {x:Static pixeval:MainPageResources+Tab.Spotlight}}" />
+                                    </StackPanel>
+                                </Button>
+                            </StackPanel>
+                        </ScrollViewer>
+
+                        <!--  纵向通栏 Liquid Glass 卡片流  -->
+                        <StackPanel
+                            x:Name="MobileCardsPanel"
+                            Margin="16,4,16,104"
+                            Spacing="16" />
+                    </StackPanel>
+                </ScrollViewer>
+            </controls:PullToRefreshContainer>
         </Grid>
     </DockPanel>
 
@@ -226,9 +384,11 @@
                                 Color="{Binding SelectedBackgroundColor, Mode=TwoWay}" />
                         </StackPanel>
                         <Button
+                            MinHeight="44"
                             HorizontalAlignment="Stretch"
-                            Command="{Binding $parent[home:HomePage].DeleteSelectedCardCommand}"
-                            IsEnabled="{Binding HasSelectedCard}">
+                            Command="{Binding #RootPage.DeleteSelectedCardCommand}"
+                            IsEnabled="{Binding HasSelectedCard}"
+                            Theme="{DynamicResource GlassPillButtonTheme}">
                             <StackPanel
                                 HorizontalAlignment="Center"
                                 Orientation="Horizontal"
@@ -291,10 +451,11 @@
                         </ItemsControl>
 
                         <Button
+                            MinHeight="44"
                             HorizontalAlignment="Stretch"
-                            Classes="accent"
-                            Command="{Binding $parent[home:HomePage].AddConfiguredCardCommand}"
-                            IsEnabled="{Binding CanAddConfiguredCard}">
+                            Command="{Binding #RootPage.AddConfiguredCardCommand}"
+                            IsEnabled="{Binding CanAddConfiguredCard}"
+                            Theme="{DynamicResource GlassAccentPillButtonTheme}">
                             <StackPanel
                                 HorizontalAlignment="Center"
                                 Orientation="Horizontal"
@@ -317,14 +478,17 @@
                         <ItemsControl.ItemTemplate>
                             <DataTemplate x:DataType="{x:Type home:HomeCardDefinition}">
                                 <Button
+                                    MinHeight="56"
                                     Padding="12"
                                     HorizontalAlignment="Stretch"
                                     HorizontalContentAlignment="Stretch"
-                                    Background="{DynamicResource CardBackgroundFillColorDefaultBrush}"
-                                    BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}"
-                                    Command="{Binding $parent[home:HomePage].ViewModel.SelectTemplateCommand}"
+                                    Background="{DynamicResource LiquidGlassSurfaceBrush}"
+                                    BorderBrush="{DynamicResource LiquidGlassHighlightBorderBrush}"
+                                    BorderThickness="1"
+                                    Classes="tactile-press"
+                                    Command="{Binding #RootPage.ViewModel.SelectTemplateCommand}"
                                     CommandParameter="{Binding}"
-                                    CornerRadius="{StaticResource OverlayCornerRadius}">
+                                    CornerRadius="16">
                                     <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
                                         <fluent:SymbolIcon
                                             VerticalAlignment="Center"
@@ -337,6 +501,7 @@
                                                 Text="{Binding Title}"
                                                 TextTrimming="CharacterEllipsis" />
                                             <TextBlock
+                                                FontSize="12"
                                                 Foreground="{DynamicResource TextFillColorSecondaryBrush}"
                                                 Text="{Binding Description}"
                                                 TextWrapping="Wrap" />

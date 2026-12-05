@@ -56,6 +56,10 @@ public sealed partial class ExtensionsHostModel(
 
     public string UninstallTargetRelativePath { get; init; } = "";
 
+    public bool IsBuiltIn { get; init; }
+
+    public bool CanUninstall => !IsBuiltIn && UninstallTargetRelativePath.Length is not 0;
+
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(UninstallCommandLabel))]
     [NotifyPropertyChangedFor(nameof(UninstallCommandIcon))]
@@ -67,7 +71,7 @@ public sealed partial class ExtensionsHostModel(
 
     public Symbol UninstallCommandIcon => IsPendingUninstall ? Symbol.Dismiss : Symbol.Delete;
 
-    internal NativeLibrarySafeHandle Handle { get; init; } = null!;
+    internal NativeLibrarySafeHandle? Handle { get; init; }
 
     private bool _isDisposed;
 
@@ -104,7 +108,7 @@ public sealed partial class ExtensionsHostModel(
             return;
 
         _isDisposed = true;
-        Handle.Dispose();
+        Handle?.Dispose();
     }
 }
 

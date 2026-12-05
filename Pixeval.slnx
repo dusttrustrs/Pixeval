@@ -34,6 +34,7 @@
   <Project Path="src/Pixeval.Caching/Pixeval.Caching.csproj" />
   <Project Path="src/Pixeval.Desktop/Pixeval.Desktop.csproj" />
   <Project Path="src/Pixeval.Download/Pixeval.Download.csproj" />
+  <Project Path="src/Pixeval.Extensions.Downloaders.Aria2/Pixeval.Extensions.Downloaders.Aria2.csproj" />
   <Project Path="src/Pixeval.Filters/Pixeval.Filters.csproj" />
   <Project Path="src/Pixeval.I18N/Pixeval.I18N.csproj" />
   <Project Path="src/Pixeval.iOS/Pixeval.iOS.csproj" />
